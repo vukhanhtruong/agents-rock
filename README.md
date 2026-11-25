@@ -100,7 +100,7 @@ rather than a hang.
 | Plugin               | Description                                                                                                                                                                                   | Version |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | `business-analyst`   | Business-analysis toolkit: interview-driven requirements discovery that turns raw client input into a validated, traceable requirements package ready for solution architecture, plus a drafter that turns raw emails and call transcripts into an editable workflow-based scope document. | 0.5.0   |
-| `presales`           | Pre-sales toolkit: interview-driven architecture documentation with interactive diagrams and provenance-tagged facts, AI-aware project estimation with a Lavish score review, and CES-branded client proposals. | 3.3.0   |
+| `presales`           | Pre-sales toolkit: interview-driven architecture documentation with interactive diagrams and provenance-tagged facts, AI-aware project estimation with a Lavish score review, and CES-branded client proposals. | 3.3.1   |
 | `lmk`                | Terminal-native visual explainer: explains the current topic with cheap diagrams (flowcharts, sequences, timelines, tables) rendered directly in the terminal via a bundled Mermaid renderer. | 0.1.0   |
 | `reasoning`          | Reasoning toolkit: classify a problem, pick a fitting framework, and work it to a testable next step — with evidence and assumptions kept apart.                                              | 0.5.0   |
 
