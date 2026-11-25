@@ -4,8 +4,12 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const CLI = 'plugins/solution-architect/skills/analyze-requirements/scripts/likec4-config.mjs';
+// The skill's own folder, so the scripts run from any working directory.
+const SKILL = fileURLToPath(new URL('../../', import.meta.url));
+
+const CLI = `${SKILL}scripts/likec4-config.mjs`;
 const theme = JSON.parse(readFileSync(
   new URL('../../assets/mermaid-theme.json', import.meta.url), 'utf8'));
 

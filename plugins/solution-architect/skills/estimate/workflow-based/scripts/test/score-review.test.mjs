@@ -28,6 +28,13 @@ test('pageData maps the BA package and inputs into the page shape', () => {
   assert.deepEqual(d.implements['office'], ['FEAT-001', 'FEAT-003', 'FEAT-005']);
   assert.deepEqual(d.scores['FEAT-001'], [3, 3, 2, 3, 3]);
   assert.equal(d.anchor.tech.length, 5);
+  assert.deepEqual(d.cites['FEAT-001'].tech, { text: 'five stages, role-scoped views', tasks: [] });
+});
+
+test('pageData carries the tasks a score cites', () => {
+  const { inputs, req } = loadPair(fx('inputs-pass.json'));
+  inputs.features[0].scores.size.tasks = ['stage-engine', 'stage-tests'];
+  assert.deepEqual(pageData({ inputs, req, guide: loadGuide() }).cites['FEAT-001'].size.tasks, ['stage-engine', 'stage-tests']);
 });
 
 test('diffLinks and applyLinks move FEAT-004 from the drafter to orders', () => {
@@ -68,12 +75,14 @@ test('CLI --write embeds the page data; --read prints the review object', () => 
   const dir = mkdtempSync(join(tmpdir(), 'wf-sr-'));
   copyFileSync(fx('inputs-pass.json'), join(dir, 'estimation-inputs.json'));
   copyFileSync(fx('requirements.json'), join(dir, 'requirements.json'));
-  execFileSync('node', [script, '--write', join(dir, 'estimation-inputs.json'), '--out', join(dir, 'review.html')]);
+  execFileSync('node', [script, '--write', join(dir, 'estimation-inputs.json'), '--out', join(dir, 'review.html'), '--no-open']);
   const html = readFileSync(join(dir, 'review.html'), 'utf8');
   assert.match(html, /<title>sin-kowa-mini — score review<\/title>/);
   const data = JSON.parse(html.match(/<script type="application\/json" id="page-data">([\s\S]*?)<\/script>/)[1]);
   assert.equal(data.data.systems.length, 2);
   assert.doesNotMatch(html, /slot:/);
+  // Lavish turns any .mermaid element into its own whiteboard, blanking our diagrams
+  assert.doesNotMatch(html, /class="mermaid|\.mermaid\b/);
   writeFileSync(join(dir, 'feedback.json'), JSON.stringify(feedback()));
   const out = JSON.parse(execFileSync('node', [script, '--read', join(dir, 'feedback.json'), '--inputs', join(dir, 'estimation-inputs.json')], { encoding: 'utf8' }));
   assert.equal(out.links.length, 2);

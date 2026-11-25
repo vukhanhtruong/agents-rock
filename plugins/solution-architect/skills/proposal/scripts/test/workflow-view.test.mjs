@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadLead } from '../lib/workflow-lead.mjs';
 import { proposalView, flowCode } from '../lib/workflow-view.mjs';
-import { contentHtml, navHtml } from '../lib/workflow-html.mjs';
+import { workflowMarkdown } from '../lib/workflow-md.mjs';
 import { noFlowsAt } from '../../../estimate/workflow-based/scripts/test/stage.mjs';
 import { lead, passInputs } from './workflow-stage.mjs';
 
@@ -39,7 +39,7 @@ test('register, cost and byline come from the estimate and the inputs', () => {
 test('nothing on the page carries an internal ID or engineer milestone name', () => {
   const v = view();
   assert.doesNotMatch(JSON.stringify(v), ID);
-  assert.doesNotMatch(contentHtml(v) + navHtml(v), ID);
+  assert.doesNotMatch(workflowMarkdown(v), ID);
 });
 
 test('flow code quotes labels, keeps branch labels and survives a quote in a name', () => {
@@ -51,21 +51,26 @@ test('markup in a name is shown as text, never as HTML', () => {
   const v = view();
   v.systems[0].features[0].name = '<img src=x onerror=alert(1)>';
   v.scope.intro = 'Fish & <b>chips</b>';
-  const html = contentHtml(v);
-  assert.doesNotMatch(html, /<img|<b>chips/);
-  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
-  assert.match(html, /Fish &amp; &lt;b&gt;chips&lt;\/b&gt;/);
+  const md = workflowMarkdown(v);
+  assert.doesNotMatch(md, /<img|<b>chips/);
+  assert.match(md, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.match(md, /Fish &amp; &lt;b&gt;chips&lt;\/b&gt;/);
 });
 
 test('without a map label the scope table has one column', () => {
   const v = view();
   v.scope.mapLabel = null;
-  assert.match(contentHtml(v), /<thead><tr><th>System<\/th><\/tr><\/thead>/);
+  assert.match(workflowMarkdown(v), /^\| System \|\n\| --- \|$/m);
 });
 
-test('the menu links every section in page order', () => {
-  const links = [...navHtml(view()).matchAll(/href="#([\w-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(links, ['scope', 'system-1', 'system-2', 'milestones', 'register', 'cost']);
+test('the parts run in the workflow layout: scope, each system, milestones, register, cost', () => {
+  const parts = [...workflowMarkdown(view()).matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+  assert.deepEqual(parts, ['Scope: what this proposal covers', 'System 1: Warehouse operations', 'System 2: Orders &amp; invoicing', 'Milestones', 'Assumptions & exclusions', 'Cost estimate']);
+});
+
+test('each workflow becomes a captioned mermaid figure in its system part', () => {
+  const md = workflowMarkdown(view());
+  assert.match(md, /### Main workflow · Order to cash\n\n```mermaid\n%% caption: Orders &amp; invoicing: Order to cash\nflowchart LR/);
 });
 
 test('a system the PO document draws no workflow for: no flows, features still listed', () => {

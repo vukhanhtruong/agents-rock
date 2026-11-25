@@ -1,0 +1,22 @@
+/* tasks and hours per feature, beside the scores */
+.effort { text-align:right; } .effort b { display:block; font-family:var(--serif); font-size:1.5rem; font-variant-numeric:tabular-nums; } .effort span { display:block; font-size:.74rem; color:var(--ink-dim); }
+.effort .stale { color:var(--mark); font-weight:600; }
+.crow .chrs.zero { color:var(--mark); font-weight:600; font-size:.78rem; }
+/* hover and pin: a highlight you can see, soft motion, real hit areas */
+body { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+h1, h2, h3 { text-wrap:balance; } .lead, .does, .sec-lead, .quiet, .anchor { text-wrap:pretty; }
+:root { --hl-bg:color-mix(in srgb, var(--hi-line) 13%, var(--sheet)); --hl-ring:color-mix(in srgb, var(--hi-line) 45%, transparent); --ease:cubic-bezier(.2,0,0,1); }
+.feat { padding-inline:1rem; margin-inline:-1rem; transition-property:background-color, box-shadow; transition-duration:.18s; transition-timing-function:var(--ease); }
+.feat.hl { background:var(--hl-bg); box-shadow:inset 4px 0 0 var(--hi-line), inset 0 0 0 1px var(--hl-ring); }
+.feat.cur { box-shadow:inset 4px 0 0 var(--hi-line), inset 0 0 0 2px var(--hi-line); }
+.feat.hl .rail h3 { text-decoration:underline; text-decoration-color:var(--hi-line); text-decoration-thickness:2px; text-underline-offset:3px; }
+.crow, .cmini, .chip, .cap, table.caps td, details.tasks summary { transition-property:background-color, border-color, box-shadow, color; transition-duration:.15s; transition-timing-function:var(--ease); }
+.crow:hover { border-color:var(--rule); }
+.crow.hl { background:var(--hl-bg); border-color:var(--hi-line); box-shadow:0 0 0 1px var(--hi-line); }
+.crow.added.hl { box-shadow:0 0 0 1px var(--hi-line), 0 0 0 3px var(--ok); }
+.cmini.hl, .chip.hl, .cap.hl { background:var(--hl-bg); border-color:var(--hi-line); }
+table.caps tr.hl td { background:var(--hl-bg); }
+.btn, .seg button { transition-property:scale, color, border-color, background-color; transition-duration:.12s; transition-timing-function:var(--ease); }
+.btn:active, .seg button:active { scale:.96; }
+.crow button { position:relative; } .crow button::after { content:''; position:absolute; inset:-.65rem -.45rem; }
+.price, [data-total] { font-variant-numeric:tabular-nums; }

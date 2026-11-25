@@ -19,6 +19,21 @@ export function staged(mutate) {
   return dir;
 }
 
+// The fixture's five features in two groups; each group borrows the scores of
+// its first member so the anchors stay the guide's own sentences.
+export function grouped(inputs) {
+  const byId = Object.fromEntries(inputs.features.map((f) => [f.id, f]));
+  const group = (id, name, members) => ({
+    id, name, members, scoreNote: `${name} scored as one unit`, scoreProvenance: 'proposed', scores: byId[members[0]].scores,
+  });
+  inputs.featureGroups = [
+    group('GRP-01', 'Warehouse flow', ['FEAT-001', 'FEAT-002', 'FEAT-003']),
+    group('GRP-02', 'Office and billing', ['FEAT-004', 'FEAT-005']),
+  ];
+  inputs.features = inputs.features.map((f) => ({ id: f.id }));
+  return inputs;
+}
+
 // SYS-002 as a PO document that lists features but draws no workflow: the
 // system owns none and its features sit on no step (BA 0.4.0 allows it).
 export function noFlowsAt(dir) {
@@ -38,13 +53,6 @@ export function reviewPage(mutate) {
   if (mutate) mutate(inputs);
   writeFileSync(join(dir, 'estimation-inputs.json'), JSON.stringify(inputs));
   copyFileSync(fx('requirements.json'), join(dir, 'requirements.json'));
-  execFileSync('node', [script('score-review'), '--write', join(dir, 'estimation-inputs.json'), '--out', join(dir, 'review.html')]);
+  execFileSync('node', [script('score-review'), '--write', join(dir, 'estimation-inputs.json'), '--out', join(dir, 'review.html'), '--no-open']);
   return pathToFileURL(join(dir, 'review.html')).href;
-}
-
-// The Component-based estimate page for the fixture lead, as a file URL.
-export function componentsPage(mutate) {
-  const dir = staged(mutate);
-  execFileSync('node', [script('render'), '--inputs', join(dir, 'estimation-inputs.json'), '--json', join(dir, 'estimation.json'), '--out', join(dir, 'dist')]);
-  return pathToFileURL(join(dir, 'dist', 'estimate-components.html')).href;
 }

@@ -4,8 +4,12 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const CLI = 'plugins/solution-architect/skills/analyze-requirements/scripts/check-quotes.mjs';
+// The skill's own folder, so the scripts run from any working directory.
+const SKILL = fileURLToPath(new URL('../../', import.meta.url));
+
+const CLI = `${SKILL}scripts/check-quotes.mjs`;
 
 function check(facts) {
   const dir = mkdtempSync(join(tmpdir(), 'check-quotes-'));

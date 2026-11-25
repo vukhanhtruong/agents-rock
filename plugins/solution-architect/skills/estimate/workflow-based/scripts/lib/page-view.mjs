@@ -34,13 +34,39 @@ function effort(computed) {
   return { components: comps.length, tasks, hours, rate: hours ? round2(computed.price.p50 / hours) : null };
 }
 
+// The scored units: feature groups when the estimate has them, else features.
+const scoredUnits = (inputs) => inputs.featureGroups ?? inputs.features;
+
 export function priceView(est) {
   const { inputs, computed } = est;
-  const avg = (k) => round2(mean(inputs.features.map((f) => f.scores[k].n)));
+  const units = scoredUnits(inputs);
+  const avg = (k) => round2(mean(units.map((f) => f.scores[k].n)));
   return {
-    price: computed.price, featureCount: inputs.features.length, context: contextRows(inputs),
-    overheads: overheadRows(computed.price), avgUnc: avg('unc'), avgRisk: avg('risk'), effort: effort(computed),
+    price: computed.price, featureCount: inputs.features.length, ...(inputs.featureGroups ? { groupCount: units.length } : {}),
+    context: contextRows(inputs), overheads: overheadRows(computed.price), avgUnc: avg('unc'), avgRisk: avg('risk'), effort: effort(computed),
   };
+}
+
+// The groups section both pages print, or null for an ungrouped estimate.
+export function groupsView(est) {
+  const groups = est.computed.groups;
+  if (!groups) return null;
+  const byId = Object.fromEntries((est.inputs.featureGroups ?? []).map((g) => [g.id, g]));
+  return Object.entries(groups).map(([id, g]) => ({
+    id, name: g.name, note: byId[id]?.scoreNote ?? '', milestone: g.milestone,
+    members: g.members.map((m) => ({ id: m, name: est.computed.features[m]?.name ?? m, system: est.computed.features[m]?.system ?? null })),
+    scores: Object.fromEntries(Object.entries(byId[id].scores).map(([k, v]) => [k, v.n])),
+    scoreTotal: g.scoreTotal, tier: g.tier, point: g.point, low: g.priceLow, high: g.priceHigh, flag: g.flag,
+  }));
+}
+
+// A feature's share of the feature build: its own point, or an equal share
+// of its group's point (a group is priced once, not per member).
+function pointOf(id, computed) {
+  const f = computed.features[id];
+  if (!f.group) return f.point;
+  const g = computed.groups[f.group];
+  return g.point / g.members.length;
 }
 
 // A milestone's range is its share of the feature build applied to the
@@ -48,7 +74,7 @@ export function priceView(est) {
 function milestoneRow(name, feats, computed) {
   const mine = feats.filter(([, f]) => f.milestone === name);
   const total = computed.price.featurePoints;
-  const share = total ? mine.reduce((n, [, f]) => n + f.point, 0) / total : 0;
+  const share = total ? mine.reduce((n, [id]) => n + pointOf(id, computed), 0) / total : 0;
   return {
     name, title: name.replace(/^M(\d+) - /, '$1. '),
     features: mine.map(([id, f]) => ({ id, name: f.name, system: f.system })),

@@ -8,7 +8,7 @@ import { staged, script } from './stage.mjs';
 const pageOf = (html) => JSON.parse(/<script type="application\/json" id="page-data">([\s\S]*?)<\/script>/.exec(html)[1]);
 const render = (dir, out = join(dir, 'dist')) => spawnSync('node', [script('render'), '--inputs', join(dir, 'estimation-inputs.json'), '--json', join(dir, 'estimation.json'), '--out', out]);
 
-test('render writes both pages and warns when the viewer is missing', () => {
+test('render writes one estimate page and warns when the viewer is missing', () => {
   const dir = staged();
   const r = render(dir);
   assert.equal(r.status, 0, String(r.stderr));
@@ -19,10 +19,10 @@ test('render writes both pages and warns when the viewer is missing', () => {
   assert.equal(p.data.systems.length, 2);
   assert.deepEqual(p.register.exclusions, ['last-mile delivery tracking', 'Hosting and third-party subscription fees']);
   assert.equal(p.view.price.presentLow, JSON.parse(readFileSync(join(dir, 'estimation.json'), 'utf8')).computed.price.presentLow);
-  const cp = pageOf(readFileSync(join(dir, 'dist', 'estimate-components.html'), 'utf8'));
-  assert.deepEqual(cp.tasks['api.billing'][0], ['Three-way match', 1, 2.17, 4, 'UNCALIBRATED', '', ['FEAT-005']]);
-  assert.equal(cp.xlsx.rows.length, 5);
-  assert.equal(cp.arch, 'index.html');
+  assert.deepEqual(p.tasks['api.billing'][0], ['Three-way match', 1, 2.17, 4, 'UNCALIBRATED', '', ['FEAT-005'], '', 'billing-match']);
+  assert.equal(p.xlsx.rows.length, 5);
+  assert.deepEqual(p.idle.map((c) => c.name), ['Operations Database']);
+  assert.equal(existsSync(join(dir, 'dist', 'estimate-components.html')), false, 'the Component-based page is gone');
 });
 
 test('no warning when the architecture viewer sits in dist/', () => {

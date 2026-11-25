@@ -4,8 +4,12 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const CLI = 'plugins/solution-architect/skills/analyze-requirements/scripts/ba-facts.mjs';
+// The skill's own folder, so the scripts run from any working directory.
+const SKILL = fileURLToPath(new URL('../../', import.meta.url));
+
+const CLI = `${SKILL}scripts/ba-facts.mjs`;
 const PKG = {
   schemaVersion: '1.0', updated: '2026-10-01',
   requirements: [

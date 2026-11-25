@@ -60,11 +60,13 @@ function percentileBlock(p50, sigma, rounding) {
 // The money arithmetic: points through p50 — context, overheads, contingency.
 // Split out purely to hold projectPrice under the function-length gate; it
 // has no meaning of its own outside that one caller.
-function moneyArithmetic(features, levels) {
+// `overheads` may restate some OVERHEADS lines for one project (a reviewer's
+// edit to the roll-up's percentages); the lines it leaves out keep their default.
+function moneyArithmetic(features, levels, overheads = {}) {
   const featurePoints = features.reduce((sum, f) => sum + f.point, 0);
   const multiplier = contextMultiplier(levels);
   const adjustedBase = featurePoints * multiplier;
-  const { lines, totalPct } = overheadFor(features.length);
+  const { lines, totalPct } = overheadFor(features.length, { ...OVERHEADS, ...overheads });
   const overheadAmount = adjustedBase * totalPct;
   const rate = contingencyRate({
     avgUnc: mean(features.map((f) => f.unc)), avgRisk: mean(features.map((f) => f.risk)),
@@ -76,10 +78,10 @@ function moneyArithmetic(features, levels) {
   };
 }
 
-export function projectPrice({ features, levels, rounding = ROUNDING }) {
+export function projectPrice({ features, levels, rounding = ROUNDING, overheads }) {
   const {
     featurePoints, multiplier, adjustedBase, lines, totalPct, overheadAmount, rate, contingencyAmount, p50,
-  } = moneyArithmetic(features, levels);
+  } = moneyArithmetic(features, levels, overheads);
   const buildSigma = Math.sqrt(features.reduce((sum, f) => sum + (f.point * f.spread) ** 2, 0));
   const sigma = featurePoints === 0 ? 0 : buildSigma * p50 / featurePoints;
   return {

@@ -4,8 +4,12 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync, readFileSync, existsSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const CLI = 'plugins/solution-architect/skills/analyze-requirements/scripts/likec4-gen.mjs';
+// The skill's own folder, so the scripts run from any working directory.
+const SKILL = fileURLToPath(new URL('../../', import.meta.url));
+
+const CLI = `${SKILL}scripts/likec4-gen.mjs`;
 
 // A stub `npx` on PATH, so the gate is tested without reaching the network and
 // without depending on which likec4 the machine happens to resolve. It logs

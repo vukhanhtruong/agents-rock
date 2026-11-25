@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findChrome } from '../../../../analyze-requirements/scripts/lib/chrome.mjs';
 import { openPage } from '../../../../analyze-requirements/scripts/lib/cdp.mjs';
-import { reviewPage, componentsPage } from './stage.mjs';
+import { reviewPage } from './stage.mjs';
 
 const skip = !findChrome();
 const settle = () => new Promise((r) => setTimeout(r, 1500));
@@ -39,8 +39,6 @@ async function foldsAndUnfolds(url) {
 }
 
 test('score review: 3+ other features fold behind "…N more" and unfold', { skip }, () => foldsAndUnfolds(reviewPage(wide)));
-
-test('estimate (component-based): the same fold', { skip }, () => foldsAndUnfolds(componentsPage(wide)));
 
 test('two other features show both chips and no button', { skip }, async () => {
   const page = await openPage(reviewPage());

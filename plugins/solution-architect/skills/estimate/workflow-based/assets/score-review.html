@@ -319,6 +319,53 @@ select option, select optgroup { background:var(--sheet); color:var(--ink); }
 .lpick-o { font-size:.88rem; padding:.3rem .7rem .3rem 1.3rem; cursor:pointer; }
 .lpick-o.lpick-cur { background:var(--hi); }
 .lpick-none { padding:.4rem .7rem; font-size:.85rem; }
+/* tasks and hours per feature, beside the scores */
+.effort { text-align:right; } .effort b { display:block; font-family:var(--serif); font-size:1.5rem; font-variant-numeric:tabular-nums; } .effort span { display:block; font-size:.74rem; color:var(--ink-dim); }
+.effort .stale { color:var(--mark); font-weight:600; }
+.crow .chrs.zero { color:var(--mark); font-weight:600; font-size:.78rem; }
+/* hover and pin: a highlight you can see, soft motion, real hit areas */
+body { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+h1, h2, h3 { text-wrap:balance; } .lead, .does, .sec-lead, .quiet, .anchor { text-wrap:pretty; }
+:root { --hl-bg:color-mix(in srgb, var(--hi-line) 13%, var(--sheet)); --hl-ring:color-mix(in srgb, var(--hi-line) 45%, transparent); --ease:cubic-bezier(.2,0,0,1); }
+.feat { padding-inline:1rem; margin-inline:-1rem; transition-property:background-color, box-shadow; transition-duration:.18s; transition-timing-function:var(--ease); }
+.feat.hl { background:var(--hl-bg); box-shadow:inset 4px 0 0 var(--hi-line), inset 0 0 0 1px var(--hl-ring); }
+.feat.cur { box-shadow:inset 4px 0 0 var(--hi-line), inset 0 0 0 2px var(--hi-line); }
+.feat.hl .rail h3 { text-decoration:underline; text-decoration-color:var(--hi-line); text-decoration-thickness:2px; text-underline-offset:3px; }
+.crow, .cmini, .chip, .cap, table.caps td, details.tasks summary { transition-property:background-color, border-color, box-shadow, color; transition-duration:.15s; transition-timing-function:var(--ease); }
+.crow:hover { border-color:var(--rule); }
+.crow.hl { background:var(--hl-bg); border-color:var(--hi-line); box-shadow:0 0 0 1px var(--hi-line); }
+.crow.added.hl { box-shadow:0 0 0 1px var(--hi-line), 0 0 0 3px var(--ok); }
+.cmini.hl, .chip.hl, .cap.hl { background:var(--hl-bg); border-color:var(--hi-line); }
+table.caps tr.hl td { background:var(--hl-bg); }
+.btn, .seg button { transition-property:scale, color, border-color, background-color; transition-duration:.12s; transition-timing-function:var(--ease); }
+.btn:active, .seg button:active { scale:.96; }
+.crow button { position:relative; } .crow button::after { content:''; position:absolute; inset:-.65rem -.45rem; }
+.price, [data-total] { font-variant-numeric:tabular-nums; }
+/* the task table per feature, and the links between a score and the tasks it cites (score review and estimate page) */
+details.tasks { margin-top:.7rem; border:1px solid var(--grid); border-radius:.3rem; background:var(--paper); }
+details.tasks summary { cursor:pointer; padding:.45rem .7rem; font-size:.76rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-dim); }
+details.tasks summary:hover { color:var(--ink); }
+details.tasks table { width:100%; border-collapse:collapse; font-size:.8rem; }
+details.tasks th { text-align:left; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-dim); padding:.3rem .7rem; border-top:1px solid var(--rule); }
+details.tasks td { padding:.35rem .7rem; border-top:1px solid var(--grid); vertical-align:top; }
+details.tasks .r { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+details.tasks td .dim { font-size:.72rem; }
+.conf { font-size:.7rem; font-weight:700; } .conf.c-LOW { color:var(--mark); } .conf.c-MED { color:var(--hi-line); } .conf.c-HIGH { color:var(--ok); }
+details.tasks td.n { color:var(--ink-dim); width:2.2rem; } details.tasks td.box { color:var(--ink-dim); font-size:.76rem; white-space:nowrap; }
+details.tasks .step { display:inline-block; font-size:.68rem; color:var(--ink-dim); border:1px solid var(--rule); border-radius:.2rem; padding:0 .3rem; margin-right:.35rem; white-space:nowrap; text-transform:none; letter-spacing:0; }
+details.tasks .step.new { color:var(--hi-line); border-color:var(--hi-line); }
+details.tasks summary .warn, .fwarn { color:var(--hi-line); font-weight:700; text-transform:none; letter-spacing:0; }
+details.tasks tbody tr { transition:background-color .12s var(--ease), box-shadow .12s var(--ease); }
+details.tasks tbody tr.lit { background:var(--hl-bg); box-shadow:inset 3px 0 0 var(--hi-line); }
+details.tasks tbody tr.flash { animation:rowflash 1.3s ease-out; }
+@keyframes rowflash { 0%, 35% { background:var(--hl-bg); box-shadow:inset 3px 0 0 var(--hi-line); } }
+.factor { transition:opacity .15s var(--ease); } .factor.fade { opacity:.35; }
+.cites { display:flex; flex-wrap:wrap; gap:.2rem; margin-top:.35rem; }
+.cite { font:inherit; font-size:.7rem; font-weight:600; padding:0 .4rem; border:1px solid var(--rule); border-radius:.8rem; background:var(--paper); color:var(--ink); cursor:pointer; font-variant-numeric:tabular-nums; }
+.cite:hover, .cite:focus-visible, .cite.lit { background:var(--hl-bg); border-color:var(--hi-line); }
+.cite.gone { text-decoration:line-through; color:var(--ink-dim); cursor:default; }
+.fwarn { font-size:.7rem; margin-top:.3rem; }
+@media (prefers-reduced-motion:reduce) { details.tasks tbody tr, .factor { transition:none; } details.tasks tbody tr.flash { animation:none; } }
 </style>
 </head>
 <body>
@@ -365,7 +412,7 @@ select option, select optgroup { background:var(--sheet); color:var(--ink); }
   <div class="actions">
     <button class="btn" id="reset" type="button">Start over</button>
     <button class="btn next" id="nextc" type="button" title="Jump to the next gap, changed or flagged item (n)">Next to check ↓</button>
-    <button class="btn primary" id="preview" type="button">Review &amp; send →</button> <span class="quiet">You can reopen this page later; your changes stay in this browser.</span>
+    <button class="btn primary" id="preview" type="button">Review &amp; send →</button> <span class="quiet" id="finishNote">You can reopen this page later; your changes stay in this browser.</span>
   </div>
 </div></div>
 
@@ -387,9 +434,10 @@ select option, select optgroup { background:var(--sheet); color:var(--ink); }
 <script type="application/json" id="page-data"><!-- slot:DATA --></script>
 <script type="module">
 const PAGE = JSON.parse(document.getElementById('page-data').textContent);
-const DATA = PAGE.data; const ENG = PAGE.eng; const IMPLEMENTS = PAGE.implements; const CAP_SCORES = PAGE.scores; const TASKS = {};
+const DATA = PAGE.data; const ENG = PAGE.eng; const IMPLEMENTS = PAGE.implements; const CAP_SCORES = PAGE.scores; const TASKS = PAGE.tasks;
 // FINAL: the Component-based page of the estimate, the same layout read-only after sign-off, plus tasks and hours
 const FINAL = false;
+const EFFORT = FINAL || Object.keys(TASKS).length > 0; // the Effort side: tasks and hours per feature
 const K = ['tech', 'size', 'deps', 'unc', 'risk'];
 const LABEL = { tech: 'Tech', size: 'Size', deps: 'Deps', unc: 'Uncertainty', risk: 'Risk' };
 const ANCHOR = PAGE.anchor;
@@ -418,8 +466,25 @@ if (!FINAL) try { const v = JSON.parse(localStorage.getItem(STORE) || '{}');
   for (const [o, src] of [[notes, v.notes], [reasons, v.reasons], [asks, v.asks]]) Object.assign(o, src || {});
   for (const [id, sc] of Object.entries(v.scores || {})) if (cur[id]) Object.assign(cur[id], sc);
   for (const [id, l] of Object.entries(v.links || {})) if (links[id]) links[id] = l.filter((c) => capById[c]); } catch { /* start fresh */ }
+if (window.lavish) { for (const id of ['reset', 'nextc', 'saved']) $('#' + id).style.display = 'none'; document.head.insertAdjacentHTML('beforeend', '<style>.bar .in { padding:.35rem 1.5rem; } .bar .actions { flex-direction:column; align-items:flex-end; gap:.15rem; } #finishNote { font-size:.72rem; } .note, .reason { display:none !important; }</style>'); $('#preview').textContent = 'Finish → send to the agent'; $('#finishNote').textContent = "Edits are not kept: finish here, not with Send & End."; }
+function finish() {
+  const gaps = notBuiltCount();
+  if (gaps) { $('#finishNote').textContent = gaps + (gaps === 1 ? ' feature' : ' features') + ' not built yet: link a component first.'; $('#goGap').click(); return; }
+  window.lavish.queuePrompt("Score review feedback, final: save the JSON that follows the `Context data:` line and fold it in with score-review.mjs --read.", { tag: 'score-feedback', queueKey: 'score-feedback', text: 'Score review feedback', data: window.__feedback() });
+  window.lavish.sendQueuedPrompts();
+  $('#preview').disabled = true; $('#finishNote').textContent = 'Sent. The agent takes it from here.';
+}
+const LAVISH_UNITS = '.who, .score-box > *, .factor, .crow, details.tasks tr:has(td), tr[data-cap], #strip > div, #unasked > *';
+function toLavishUnit(e) {
+  if (!e.isTrusted || !document.getElementById('lavish-cursor-style') || e.target.closest?.('button, input, select, textarea, a[href], summary, label, [role], pre.wfchart, [data-lavish-ui], [data-lavish-action]')) return;
+  e.stopPropagation();
+  const unit = e.type !== 'mouseup' && e.target.closest?.(LAVISH_UNITS);
+  if (unit) unit.dispatchEvent(new MouseEvent(e.type, e));
+}
+if (window.lavish) for (const t of ['mouseover', 'click', 'mouseup']) addEventListener(t, toLavishUnit, true);
 function save() {
   if (FINAL) return;
+  if (window.lavish) return;
   try { localStorage.setItem(STORE, JSON.stringify({ scores: cur, notes, reasons, links, asks }));
     $('#saved').textContent = `Saved in this browser at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`; }
   catch { $('#saved').textContent = 'This browser cannot save; copy the feedback before closing.'; }
@@ -454,7 +519,7 @@ const capRefs = (c) => new Set(c.steps.includes('*') ? stepsOfSys(c.sys) : c.ste
 const stepName = (r) => r.slice(r.indexOf(':') + 1);
 function diagrams(s) {
   return flowsOf(s).map((fl) => { const m = flowCode(fl);
-    return `<p class="flow-name">${fl === s.main ? 'Main' : 'Sub'} · ${esc(fl.name)}</p><div class="flow" data-map="${esc(JSON.stringify(m.map))}"><pre class="mermaid">${esc(m.code)}</pre></div>`; }).join('');
+    return `<p class="flow-name">${fl === s.main ? 'Main' : 'Sub'} · ${esc(fl.name)}</p><div class="flow" data-map="${esc(JSON.stringify(m.map))}"><pre class="wfchart">${esc(m.code)}</pre></div>`; }).join('');
 }
 function capRow(c) {
   const steps = c.steps.includes('*') ? '<span class="chip">every step</span>' : c.steps.map((r) => `<span class="chip">${esc(stepName(r))}</span>`).join('') || '<span class="chip">off-step</span>';
@@ -474,16 +539,16 @@ function paintCap(c) {
 // ---- feature cards, one section per system ----
 function factorHtml(c, k) {
   if (FINAL) { const n = cur[c.id][k];
-    return `<div class="factor ro"><div class="flabel">${LABEL[k]}<i>${WEIGHTS[k] * 100}%</i></div><div class="ro-n${n === 5 ? ' hot' : ''}">${n}<span>/5</span></div><p class="anchor">${esc(ANCHOR[k][n - 1])}</p></div>`; }
+    return `<div class="factor ro"><div class="flabel">${LABEL[k]}<i>${WEIGHTS[k] * 100}%</i></div><div class="ro-n${n === 5 ? ' hot' : ''}">${n}<span>/5</span></div><p class="anchor">${esc(ANCHOR[k][n - 1])}</p><div data-cites="${c.id}:${k}"></div></div>`; }
   const pick = [1, 2, 3, 4, 5].map((n) => `<button type="button" data-f="${c.id}" data-k="${k}" data-n="${n}" title="${n} — ${esc(ANCHOR[k][n - 1])}">${n}</button>`).join('');
   // the read-back contract: one hidden select per score, value 1–5, title = rubric anchor
   const sel = `<select class="hide" data-id="${c.id}" data-key="${k}">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" title="${esc(ANCHOR[k][n - 1])}">${n}</option>`).join('')}</select>`;
   return `<div class="factor" data-fk="${c.id}:${k}"><div class="flabel">${LABEL[k]}<i>${WEIGHTS[k] * 100}%</i></div>${sel}
-    <div class="pick">${pick}</div><p class="anchor"></p><div class="reason hide"><p class="was"></p><textarea data-reason="${c.id}:${k}" rows="2" placeholder="Why this score? e.g. no sample emails yet"></textarea></div></div>`;
+    <div class="pick">${pick}</div><p class="anchor"></p><div data-cites="${c.id}:${k}"></div><div class="reason hide"><p class="was"></p><textarea data-reason="${c.id}:${k}" rows="2" placeholder="Why this score? e.g. no sample emails yet"></textarea></div></div>`;
 }
 function capHtml(c) {
   const who = `<div class="who"><div class="id">${c.id} · System ${sysNo(c.id)} · ${esc(c.sys.name.split(' (')[0])}<span data-ms="${c.id}"></span></div><h3>${esc(c.name)}</h3><p class="does">${esc(c.does)}</p></div>`;
-  const effort = FINAL ? `<div class="side-effort effort"><b data-hrs="${c.id}"></b><span>expected effort of its components</span></div>` : '';
+  const effort = EFFORT ? `<div class="side-effort effort"><b data-hrs="${c.id}"></b><span>expected effort of its components</span><span class="stale" data-stale="${c.id}"></span></div>` : '';
   const box = `<div class="score-box"><div class="side-score"><div class="verdict"><span class="total">Σ <b data-total="${c.id}"></b></span><span class="tier" data-tier="${c.id}"></span><span class="moved" data-moved="${c.id}"></span></div>
       <div class="price" data-price="${c.id}"></div><div data-flag="${c.id}"></div></div>${effort}</div>`;
   const note = FINAL ? '' : `<label class="note">Note in plain words (optional)<textarea data-note="${c.id}" rows="3" placeholder="e.g. scan rules need sample barcodes before we can price it tighter"></textarea></label>`;
@@ -491,14 +556,85 @@ function capHtml(c) {
     <div class="builds" data-builtby="${c.id}"></div>
     <div class="side-score"><div class="factors">${K.map((k) => factorHtml(c, k)).join('')}</div>${note}</div></article>`;
 }
-// ---- components: tasks and hours (Component-based page only) ----
-const pert = ([, o, m, pp]) => (o + 4 * m + pp) / 6;
+// ---- tasks per feature: one table across the components that build it ----
+// TASKS[component]: [name, low, expected, high, confidence, assumptions, features, source, id].
+// A task shared by k features counts 1/k of its hours on each card, so the
+// cards add up to the project total.
+const pert = (x) => x[2]; // expected hours from estimation.json (agentic baselines)
 const hoursOf = (id) => Math.round((typeof TASKS === 'undefined' ? [] : TASKS[id] || []).reduce((n, x) => n + pert(x), 0));
-function tasksHtml(b) {
-  const ts = TASKS[b.id] || [];
-  return `<details class="tasks side-effort"><summary>${esc(b.name)} · ${ts.length} tasks · ${hoursOf(b.id)}h expected</summary><table><tr><th>Task</th><th class="r">O / M / P h</th><th class="r">Expected</th><th>Confidence</th></tr>${ts.map((x) =>
-    `<tr><td>${esc(x[0])}${x[5] ? `<div class="dim">${esc(x[5])}</div>` : ''}</td><td class="r">${x[1]} / ${x[2]} / ${x[3]}</td><td class="r"><b>${Math.round(pert(x))}h</b></td><td><span class="conf c-${x[4]}">${x[4]}</span></td></tr>`).join('')}</table></details>`;
+const tasksFor = (id, capId) => (TASKS[id] || []).filter((x) => x[6].includes(capId));
+const hrs1 = (n) => Math.round(n * 10) / 10; // one decimal: a 1/5 share of 7.3h is 1.5h, not 1h
+const hoursFor = (id, capId) => hrs1(tasksFor(id, capId).reduce((n, x) => n + pert(x) / x[6].length, 0));
+const sysHours = (ids) => Math.round(COMPS.flatMap((b) => TASKS[b.id] || []).filter((x) => x[6].some((f) => ids.includes(f))).reduce((n, x) => n + pert(x), 0));
+function sharedNote(x, capId) {
+  const others = x[6].filter((f) => f !== capId);
+  return others.length ? `<div class="dim">shared with ${others.map(esc).join(', ')} · 1/${x[6].length} of its ${hrs1(pert(x))}h counted here</div>` : '';
 }
+// where a task comes from: "WF-002:Pack" shows as Pack (the card names the workflow); "new" is work the BA package never named
+const stepTag = (src) => (src ? `<span class="step${src === 'new' ? ' new' : ''}">${esc(src.replace(/^WF-[^:]+:/, ''))}</span>` : '');
+function taskRow([x, b], i, capId) {
+  const note = x[5] ? `<div class="dim">${esc(x[5])}</div>` : '';
+  return `<tr data-task="${esc(x[8])}"><td class="n">t${i + 1}</td><td class="task">${stepTag(x[7])}${esc(x[0])}${note}${sharedNote(x, capId)}</td><td class="box">${esc(b.name)}</td>`
+    + `<td class="r">${x[1]} / ${x[2]} / ${x[3]}</td><td class="r share"><b>${hrs1(pert(x) / x[6].length)}h</b></td><td><span class="conf c-${x[4]}">${x[4]}</span></td></tr>`;
+}
+const featureTasks = (by, capId) => by.flatMap((bid) => tasksFor(bid, capId).map((x) => [x, compById[bid]]));
+// new work (source "new") the Uncertainty score does not cite
+const uncitedNew = (capId, rows) => rows.filter(([x]) => x[7] === 'new' && !(PAGE.cites?.[capId]?.unc.tasks ?? []).includes(x[8]));
+function featureTasksHtml(by, capId) {
+  const rows = featureTasks(by, capId);
+  const hrs = hrs1(rows.reduce((n, [x]) => n + pert(x) / x[6].length, 0));
+  const fresh = rows.filter(([x]) => x[7] === 'new').length; const loose = uncitedNew(capId, rows).length;
+  const warn = loose ? ` <span class="warn">⚠ ${loose} new, not cited</span>` : '';
+  return `<details class="tasks"><summary>Tasks · ${rows.length} tasks · ${hrs}h · ${by.length} components${fresh ? ` · ${fresh} new` : ''}${warn}</summary>`
+    + `<table><thead><tr><th>#</th><th>Task</th><th>Component</th><th class="r">Low / Expected / High h</th><th class="r">This feature</th><th>Confidence</th></tr></thead>`
+    + `<tbody>${rows.map((r, i) => taskRow(r, i, capId)).join('')}</tbody></table></details>`;
+}
+// ---- each score's reason and the tasks it rests on (PAGE.cites) ----
+// A cite lights its rows; a row lights the scores that cite it and fades the
+// rest; clicking a cite opens the task table at that row.
+const citeOf = (capId, k) => PAGE.cites?.[capId]?.[k] ?? { text: '', tasks: [] };
+function citeChip(id, rows) {
+  const i = rows.findIndex(([x]) => x[8] === id);
+  return i < 0 ? `<span class="cite gone" title="no longer serves this feature">${esc(id)}</span>`
+    : `<button type="button" class="cite" data-task="${esc(id)}" title="${esc(rows[i][0][0])}">t${i + 1}</button>`;
+}
+function citesHtml(capId, k) {
+  const c = citeOf(capId, k); const rows = featureTasks(buildersOf(capId), capId);
+  const chips = c.tasks.map((id) => citeChip(id, rows)).join('');
+  const loose = k === 'unc' ? uncitedNew(capId, rows) : [];
+  const warn = loose.length ? `<div class="fwarn">⚠ new work not cited: ${loose.map(([x]) => esc(x[0])).join(', ')}</div>` : '';
+  return `${c.text ? `<p class="why">${esc(c.text)}</p>` : ''}${chips ? `<div class="cites">${chips}</div>` : ''}${warn}`;
+}
+function paintCites(capId) {
+  for (const k of K) { const el = $(`[data-cites="${capId}:${k}"]`); if (el) el.innerHTML = citesHtml(capId, k); }
+}
+const clearLit = (art) => art.querySelectorAll('.lit, .fade').forEach((e) => e.classList.remove('lit', 'fade'));
+function lightCite(btn) {
+  const art = btn.closest('.feat'); clearLit(art); btn.classList.add('lit');
+  art.querySelectorAll(`tr[data-task="${btn.dataset.task}"]`).forEach((r) => r.classList.add('lit'));
+}
+function lightRow(tr) {
+  const art = tr.closest('.feat'); clearLit(art); tr.classList.add('lit');
+  art.querySelectorAll('.factor').forEach((f) => {
+    const hit = f.querySelectorAll(`.cite[data-task="${tr.dataset.task}"]`);
+    hit.forEach((b) => b.classList.add('lit')); if (!hit.length) f.classList.add('fade');
+  });
+}
+for (const t of ['mouseover', 'focusin']) {
+  document.addEventListener(t, (e) => {
+    if (document.getElementById('lavish-cursor-style')) return; // Lavish comment mode outlines units itself
+    const btn = e.target.closest?.('.cite[data-task]'); if (btn) { lightCite(btn); return; }
+    const tr = e.target.closest?.('details.tasks tr[data-task]'); if (tr) { lightRow(tr); return; }
+    const art = e.target.closest?.('.feat'); if (art) clearLit(art);
+  });
+}
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest?.('.cite[data-task]'); if (!btn) return;
+  const art = btn.closest('.feat'); art.querySelector('details.tasks').open = true;
+  const row = art.querySelector(`tr[data-task="${btn.dataset.task}"]`); if (!row) return;
+  row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+});
 // the architecture document holds the C4 views; this page links there instead of redrawing them.
 // PAGE.c3 maps a container's name to its id when it has components (a C3 view); the rest live in C2.
 const ARCH = PAGE.arch;
@@ -567,12 +703,14 @@ document.addEventListener('mouseover', (e) => {
   o.parentNode.querySelectorAll('.lpick-cur').forEach((x) => x.classList.remove('lpick-cur'));
   o.classList.add('lpick-cur');
 });
+// a component newly linked to a feature has no task serving it until the agent writes one
+const chrsHtml = (bid, capId) => (tasksFor(bid, capId).length ? `<span class="chrs">${hoursFor(bid, capId)}h</span>` : '<span class="chrs zero">0h · no tasks for this feature yet</span>');
 // one row per component: its container, its name, and the other features it builds
 function compRow(bid, capId, cls = '') {
   const b = compById[bid]; const others = links[bid].filter((c) => c !== capId);
   const also = alsoHtml(others);
   const x = !FINAL && !cls.includes('removed') ? `<button type="button" data-unlink="${bid}:${capId}" title="This component does not build it">×</button>` : '';
-  return `<div class="crow${cls}" data-comp-chip="${bid}"><span class="ccont">${esc(b.container)}</span><b class="cname">${esc(b.name)}</b><span class="calso">${also}</span>${FINAL ? `<span class="chrs">${hoursOf(bid)}h</span>` : ''}${x}</div>`;
+  return `<div class="crow${cls}" data-comp-chip="${bid}"><span class="ccont">${esc(b.container)}</span><b class="cname">${esc(b.name)}</b><span class="calso">${also}</span>${EFFORT && !cls.includes('removed') ? chrsHtml(bid, capId) : ''}${x}</div>`;
 }
 // the "Built by" panel on a feature card: rows (× unlinks), a picker to add one, or the gap
 function paintBuilt(capId) {
@@ -581,14 +719,16 @@ function paintBuilt(capId) {
   $(`[data-ms="${capId}"]`).textContent = ms ? ` · ${ms}` : '';
   box.classList.toggle('none', !by.length);
   const head = by.length ? `Built by <b>${by.length}</b> component${by.length > 1 ? 's' : ''} in <b>${conts.length}</b> container${conts.length > 1 ? 's' : ''}` : 'Not built yet';
-  if (FINAL) { const h = by.reduce((n, b) => n + hoursOf(b), 0); $(`[data-hrs="${capId}"]`).textContent = `${h.toLocaleString('en-US')}h`;
-    box.innerHTML = `<div class="bhead">${head}<span class="arch">${archLink(conts)}</span></div><div class="crows">${by.map((b) => compRow(b, capId)).join('')}</div>${by.map((b) => tasksHtml(compById[b])).join('')}`; return; }
+  const tasks = EFFORT ? featureTasksHtml(by, capId) : ''; paintCites(capId);
+  if (EFFORT) $(`[data-hrs="${capId}"]`).textContent = `${by.reduce((n, b) => n + hoursFor(b, capId), 0).toLocaleString('en-US')}h`;
+  if (FINAL) {
+    box.innerHTML = `<div class="bhead">${head}<span class="arch">${archLink(conts)}</span></div><div class="crows">${by.map((b) => compRow(b, capId)).join('')}</div>${tasks}`; return; }
   const rows = by.map((b) => compRow(b, capId, was.includes(b) ? '' : ' added')).join('') + was.filter((b) => !by.includes(b)).map((b) => compRow(b, capId, ' removed')).join('');
   const pick = pickerHtml(capId);
   const gap = by.length ? '' : asks[capId] !== undefined
     ? `<div class="ask"><b>Asked the agent to add a component</b> <button type="button" class="btn" data-unask="${capId}">undo</button><textarea data-ask="${capId}" rows="1" placeholder="What should it cover? e.g. parse emails/faxes into a draft order">${esc(asks[capId])}</textarea></div>`
     : `<div class="ask"><span class="gapnote">⚠ No component builds this, so nobody would build it.</span> <button type="button" class="btn" data-ask-btn="${capId}">Ask the agent to add one</button> <span class="dim">or link one</span></div>`;
-  box.innerHTML = `<div class="bhead">${head}${conts.length ? `<span class="arch">${archLink(conts)}</span>` : ''}</div>${gap}<div class="crows">${rows}</div>${pick}`;
+  box.innerHTML = `<div class="bhead">${head}${conts.length ? `<span class="arch">${archLink(conts)}</span>` : ''}</div>${gap}<div class="crows">${rows}</div>${pick}${tasks}`;
 }
 // components that build no feature: listed once below the cards, so they get a look
 function paintUnasked() {
@@ -623,6 +763,7 @@ function paint(id) {
     const inp = $('textarea', r); if (document.activeElement !== inp) inp.value = reasons[`${id}:${k}`] || '';
     r.classList.toggle('missing', s[k] !== was && !(reasons[`${id}:${k}`] || '').trim());
   });
+  if (EFFORT) $(`[data-stale="${id}"]`).textContent = ['tech', 'size', 'unc'].some((k) => s[k] !== orig(id)[k]) ? 'score moved: hours may need another look' : '';
   paintBuilt(id);
 }
 function strip(sum) {
@@ -641,13 +782,12 @@ function strip(sum) {
 function navHtml(count) {
   const openName = openSys && DATA.systems.find((s) => s.id === openSys).name.split(' (')[0];
   const toggle = `<div class="view seg" role="group" aria-label="Cards"><button type="button" data-cards="all" aria-pressed="${!sysFilter}" data-tip="Every feature card">All</button><button type="button" data-cards="wf" aria-pressed="${sysFilter}" data-tip="Only the feature cards of the system open in Systems &amp; workflows above. Open another system there to switch.">Workflows${sysFilter ? ` · ${esc(openName)}` : ''}</button></div>`;
-  const sides = FINAL ? `<div class="view seg" role="group" aria-label="Card view"><button type="button" data-side="score" aria-pressed="${side === 'score'}" data-tip="Each feature&#39;s scores, tier and price, as signed off in the score review">Scoring</button><button type="button" data-side="effort" aria-pressed="${side === 'effort'}" data-tip="The components behind each feature, with their tasks and hours">Effort</button></div>` : '';
   const jumps = DATA.systems.map((s) => { const n = s.features.filter((c) => capVisible({ ...c, sys: s })).length; const c = s.features.filter((x) => isChanged(x.id)).length;
     return n ? `<a href="#${sid(s)}" data-tip="Jump to the ${esc(s.name)} cards (${n} shown)">${esc(s.name.split(' (')[0])} <span class="cnt">${n}</span>${c ? `<span class="n">${c} edited</span>` : ''}</a>` : ''; }).join('');
   const FILTERS = [...(FINAL ? [] : [['edits', 'my edits', 'Cards where you moved a score or a component link']]),
     ['closer', 'needs a closer look', 'The pricing rule recommends a deep estimate: the range is ±40% or wider, or the price is $6,000 or more'],
     ['unlinked', 'unlinked', 'Not built yet: a feature no component builds (blocks sending). Also lists components that build no feature.']];
-  return `<div class="navrow">${toggle}${sides}</div>`
+  return `<div class="navrow">${toggle}</div>`
     + `<div class="navrow"><span class="navlbl" data-tip="Each system is a section of feature cards below">Jump to</span>${jumps}`
     + `<span class="filters"><span class="navlbl" data-tip="Narrow the cards; click again to clear. Combines with All | Workflows.">Show</span>${FILTERS.map(([f, label, tip]) =>
       `<button type="button" data-filter="${f}" aria-pressed="${filter === f}" data-tip="${tip}">${label} <span class="cnt">${count[f]}</span></button>`).join('')}</span></div>`;
@@ -659,9 +799,9 @@ function totals() {
     s.features.forEach((c) => { const p = price(cur[c.id]); sn += p.point; sw += price(orig(c.id)).point; tiers[p.tier] += 1; if (p.flag) flags += 1; if (isChanged(c.id)) changed += 1; });
     now += sn; was += sw;
     $(`[data-sec="${s.id}"]`).classList.toggle('hide', !s.features.some((c) => capVisible({ ...c, sys: s })));
-    const hrs = FINAL ? new Set(s.features.flatMap((c) => buildersOf(c.id))) : null;
+    const hrs = EFFORT ? new Set(s.features.flatMap((c) => buildersOf(c.id))) : null;
     $(`[data-sub="${s.id}"]`).innerHTML = `<div class="side-score"><b>${money(sn)}</b><span>feature build subtotal</span>${Math.round(sn) !== Math.round(sw) ? `<span class="was"> · was ${money(sw)}</span>` : ''}</div>`
-      + (FINAL ? `<div class="side-effort"><b>${[...hrs].reduce((n, b) => n + hoursOf(b), 0).toLocaleString('en-US')}h</b><span>${hrs.size} components, each counted once</span></div>` : '');
+      + (EFFORT ? `<div class="side-effort"><b>${sysHours(s.features.map((c) => c.id)).toLocaleString('en-US')}h</b><span>${hrs.size} components, each task counted once</span></div>` : '');
   });
   CAPS.forEach(paintCap);
   const covered = CAPS.filter((c) => buildersOf(c.id).length).length; const gaps = notBuiltCount();
@@ -685,7 +825,6 @@ function spine() {
     `<button class="dot${isChanged(c.id) ? ' changed' : ''}${p.flag ? ' flag' : ''}" data-go="${c.id}" title="${c.id} ${esc(c.name)} · ${p.score.toFixed(1)} ${p.tier}"></button>`).join('')}</div>`).join('');
 }
 let filter = 'all';
-let side = 'score'; // FINAL only: Scoring | Effort
 let sysFilter = false; let openSys = null; // system open in Systems & workflows + the All | Workflows toggle
 const PASS = { all: () => true, edits: (c) => isChanged(c.id), closer: (c) => !!price(cur[c.id]).flag, unlinked: (c) => notBuilt(c.id) };
 const capVisible = (c) => PASS[filter](c) && (!sysFilter || c.sys.id === openSys);
@@ -756,8 +895,6 @@ function onNav(e) {
   if (go && $(`#c-${go.dataset.go}`).classList.contains('hide')) { filter = 'all'; sysFilter = false; refresh(); }
   const fl = e.target.closest('[data-filter]');
   if (fl) { filter = filter === fl.dataset.filter ? 'all' : fl.dataset.filter; refresh(); if (filter === 'unlinked') { lastC = null; nextItem(true); } }
-  const sd = e.target.closest('[data-side]')?.dataset.side;
-  if (sd) { side = sd; document.body.classList.toggle('side-effort-on', side === 'effort'); totals(); }
   const cards = e.target.closest('[data-cards]')?.dataset.cards;
   if (cards) onCards(cards);
 }
@@ -821,7 +958,7 @@ function jump(d) {
   n[pin.i].scrollIntoView({ block: 'center', behavior: 'smooth' }); showPin();
 }
 function unpin() { pin = null; clearHl(); $('#pinbar').classList.add('hide'); }
-document.addEventListener('mouseover', (e) => { if (pin) return; const h2 = hitAt(e.target); if (h2) highlight(...h2.hit); else clearHl(); });
+document.addEventListener('mouseover', (e) => { if (pin || window.lavish) return; const h2 = hitAt(e.target); if (h2) highlight(...h2.hit); else clearHl(); });
 document.addEventListener('click', (e) => {
   if (e.target.closest('#pinbar')) return;
   const h2 = hitAt(e.target); if (!h2) return;
@@ -847,7 +984,7 @@ function nextItem(onlyGaps) {
 }
 $('#nextc').onclick = () => nextItem(false);
 document.addEventListener('keydown', (e) => { if (e.key === 'n' && !e.target.closest('input, textarea, select') && !pin) nextItem(false); });
-$('#preview').onclick = () => {
+$('#preview').onclick = () => { if (window.lavish) return finish();
   const gaps = notBuiltCount();
   $('#sum').innerHTML = summaryHtml(); $('#feedback').value = JSON.stringify(window.__feedback()); $('#copied').textContent = '';
   $('#sendable').classList.toggle('hide', !!gaps); $('#copy').disabled = !!gaps; $('#goGap').classList.toggle('hide', !gaps);
@@ -862,7 +999,7 @@ $('#reset').onclick = () => { if (!armed) { armed = true; $('#reset').textConten
 
 // ---- theme + diagrams (mockup loads mermaid from a CDN; the real page inlines the skill's bundle) ----
 const dark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-const src = [...document.querySelectorAll('pre.mermaid')].map((p) => p.textContent);
+const src = [...document.querySelectorAll('pre.wfchart')].map((p) => p.textContent);
 let mermaid; let drawing = false;
 // Mermaid cannot measure boxes inside a closed <details>, so every system opens
 // for the draw and the open one is restored afterwards; the toggle events that
@@ -875,7 +1012,7 @@ async function draw() {
     mermaid.initialize({ startOnLoad: false, theme: 'base', flowchart: { curve: 'basis', padding: 10 }, themeVariables: { fontFamily: 'system-ui,sans-serif', fontSize: '12px',
       background: t('--paper'), primaryColor: t('--sheet'), primaryTextColor: t('--ink'), primaryBorderColor: t('--meter'), lineColor: t('--ink-dim'), edgeLabelBackground: t('--paper'), textColor: t('--ink') } });
     all.forEach((d) => { d.open = true; });
-    const pres = [...document.querySelectorAll('#systems pre.mermaid')];
+    const pres = [...document.querySelectorAll('#systems pre.wfchart')];
     pres.forEach((p, i) => { p.removeAttribute('data-processed'); p.textContent = src[i]; });
     await mermaid.run({ nodes: pres });
     if (pin) highlight(...pin.hit); // redraw makes new boxes; re-light a pinned selection

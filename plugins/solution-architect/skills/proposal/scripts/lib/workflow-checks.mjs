@@ -5,6 +5,7 @@
 import { milestoneView } from '../../../estimate/workflow-based/scripts/lib/page-view.mjs';
 import { JARGON } from './jargon.mjs';
 import { escapeRegExp } from './sections.mjs';
+import { validityWording, outOfPlaceWording } from './bans.mjs';
 
 const TECH_LEVELS = ['non-tech', 'low-tech', 'technical'];
 const CODES = 'USD|SGD|EUR|GBP|AUD|NZD|CAD|CHF|JPY|CNY|RMB|HKD|MYR|RM|IDR|INR|THB|VND|KRW|TWD';
@@ -16,7 +17,7 @@ const ID = /\b(?:FEAT|FR|NFR|SYS|WF|BR|ASM|INT|SC|Q)-\d+|\bM\d+ - /;
 const filled = (v) => typeof v === 'string' && v.trim() !== '';
 
 function checkRequired(inputs, out) {
-  for (const key of ['client', 'title', 'firm', 'scopeIntro']) {
+  for (const key of ['client', 'title', 'scopeIntro']) {
     if (!filled(inputs[key])) out.push(`proposal-inputs.json: missing "${key}"`);
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(inputs.date ?? '') || Number.isNaN(Date.parse(inputs.date))) {
@@ -39,7 +40,7 @@ function checkKeys({ inputs, est, req }, out) {
 }
 
 export function sentences(inputs) {
-  const out = [['title', inputs.title], ['scopeIntro', inputs.scopeIntro]];
+  const out = [['title', inputs.title], ['subtitle', inputs.subtitle], ['scopeIntro', inputs.scopeIntro]];
   for (const [id, text] of Object.entries(inputs.systems ?? {})) out.push([`systems.${id}`, text]);
   for (const [id, m] of Object.entries(inputs.milestones ?? {})) {
     out.push([`milestones.${id}.name`, m?.name], [`milestones.${id}.demonstrates`, m?.demonstrates]);
@@ -57,6 +58,10 @@ function checkSentences(inputs, out) {
     if (money) out.push(`${where}: price "${money[0]}" — prices come only from the estimate`);
     const id = ID.exec(text);
     if (id) out.push(`${where}: internal ID "${id[0]}" — name the thing in words`);
+    const validity = validityWording(text);
+    if (validity) out.push(`${where}: ${validity}`);
+    const wording = outOfPlaceWording(text);
+    if (wording) out.push(`${where}: ${wording}`);
     if (inputs.techLevel !== 'non-tech') continue;
     for (const term of jargonIn(text, allow)) out.push(`${where}: jargon for a non-tech client: "${term}" (rewrite plainly or add to jargonAllow)`);
   }

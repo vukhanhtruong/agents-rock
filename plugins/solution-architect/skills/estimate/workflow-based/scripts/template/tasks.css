@@ -1,0 +1,25 @@
+/* the task table per feature, and the links between a score and the tasks it cites (score review and estimate page) */
+details.tasks { margin-top:.7rem; border:1px solid var(--grid); border-radius:.3rem; background:var(--paper); }
+details.tasks summary { cursor:pointer; padding:.45rem .7rem; font-size:.76rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-dim); }
+details.tasks summary:hover { color:var(--ink); }
+details.tasks table { width:100%; border-collapse:collapse; font-size:.8rem; }
+details.tasks th { text-align:left; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-dim); padding:.3rem .7rem; border-top:1px solid var(--rule); }
+details.tasks td { padding:.35rem .7rem; border-top:1px solid var(--grid); vertical-align:top; }
+details.tasks .r { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+details.tasks td .dim { font-size:.72rem; }
+.conf { font-size:.7rem; font-weight:700; } .conf.c-LOW { color:var(--mark); } .conf.c-MED { color:var(--hi-line); } .conf.c-HIGH { color:var(--ok); }
+details.tasks td.n { color:var(--ink-dim); width:2.2rem; } details.tasks td.box { color:var(--ink-dim); font-size:.76rem; white-space:nowrap; }
+details.tasks .step { display:inline-block; font-size:.68rem; color:var(--ink-dim); border:1px solid var(--rule); border-radius:.2rem; padding:0 .3rem; margin-right:.35rem; white-space:nowrap; text-transform:none; letter-spacing:0; }
+details.tasks .step.new { color:var(--hi-line); border-color:var(--hi-line); }
+details.tasks summary .warn, .fwarn { color:var(--hi-line); font-weight:700; text-transform:none; letter-spacing:0; }
+details.tasks tbody tr { transition:background-color .12s var(--ease), box-shadow .12s var(--ease); }
+details.tasks tbody tr.lit { background:var(--hl-bg); box-shadow:inset 3px 0 0 var(--hi-line); }
+details.tasks tbody tr.flash { animation:rowflash 1.3s ease-out; }
+@keyframes rowflash { 0%, 35% { background:var(--hl-bg); box-shadow:inset 3px 0 0 var(--hi-line); } }
+.factor { transition:opacity .15s var(--ease); } .factor.fade { opacity:.35; }
+.cites { display:flex; flex-wrap:wrap; gap:.2rem; margin-top:.35rem; }
+.cite { font:inherit; font-size:.7rem; font-weight:600; padding:0 .4rem; border:1px solid var(--rule); border-radius:.8rem; background:var(--paper); color:var(--ink); cursor:pointer; font-variant-numeric:tabular-nums; }
+.cite:hover, .cite:focus-visible, .cite.lit { background:var(--hl-bg); border-color:var(--hi-line); }
+.cite.gone { text-decoration:line-through; color:var(--ink-dim); cursor:default; }
+.fwarn { font-size:.7rem; margin-top:.3rem; }
+@media (prefers-reduced-motion:reduce) { details.tasks tbody tr, .factor { transition:none; } details.tasks tbody tr.flash { animation:none; } }

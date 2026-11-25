@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 EXPORT_JS = HERE / '../../shared/assets/xlsx-export.js'
 OUT = HERE / '../assets/estimator-system.xlsx'
 CONTENTS = 1 | 2 | 4 | 16  # CellFlags VALUE | DATETIME | STRING | FORMULA: keeps the style
-SPANNED_ROWS = (1, 2, 39)  # title, subtitle, note: text in A, merged A:N
+SPANNED_ROWS = (1, 2, 49)  # title, subtitle, note: text in A, merged A:N
 BALLPARK_XML = 'xl/worksheets/sheet2.xml'
 # Both A and B stay in view while scrolling right. A hidden document's view
 # ignores freezeAtPosition, so the pane is set in the saved sheet instead.
@@ -65,8 +65,8 @@ def add_system_column(doc: Any) -> None:
     sh.Columns.insertByIndex(0, 1)
     for r in SPANNED_ROWS:
         span_from_a(sh, r)
-    copy_cells(sh, 'B6:B37', 'A6')  # header, feature cells and subtotal band: B's look
-    sh.getCellRangeByName('A7:A37').clearContents(CONTENTS)
+    copy_cells(sh, 'B6:B47', 'A6')  # header, feature cells and subtotal band: B's look
+    sh.getCellRangeByName('A7:A47').clearContents(CONTENTS)
     sh.getCellRangeByName('A6').setString('SYSTEM / MODULE')
     cols = sh.Columns
     cols.getByIndex(0).Width = round(cols.getByIndex(1).Width * 24 / 30)

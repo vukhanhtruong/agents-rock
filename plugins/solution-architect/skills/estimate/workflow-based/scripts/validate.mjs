@@ -2,6 +2,7 @@
 // computed block equals a fresh recompute (lib/pair-findings.mjs).
 import { loadPair } from './lib/requirements.mjs';
 import { pairFindings } from './lib/pair-findings.mjs';
+import { citeWarnings } from './lib/cites.mjs';
 
 function parseArgs(argv) {
   const args = {};
@@ -16,4 +17,5 @@ if (!args.inputs) { console.error('usage: validate.mjs --inputs estimation-input
 const { inputs, req } = loadPair(args.inputs);
 const findings = pairFindings(inputs, req, args.json);
 if (findings.length) { console.error(findings.join('\n')); process.exit(1); }
+for (const w of citeWarnings(inputs)) console.error(`warning: ${w}`);
 console.log('ok');

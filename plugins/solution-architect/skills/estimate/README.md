@@ -11,11 +11,16 @@ business-analyst features and links them to components. Shared pricing
 lives in `shared/lib/`.
 Commands below are the classic ones; prefix `workflow-based/` for workflow
 mode (`compute.mjs`, `validate.mjs`, `score-review.mjs`, `render.mjs`), whose
-render writes two internal pages into the lead's `dist/`: `estimate.html`
-(Workflow-based) and `estimate-components.html` (Component-based, with the
-xlsx download). The xlsx export itself lives in `shared/assets/xlsx-export.js`.
+render writes one internal page into the lead's `dist/`: `estimate.html`,
+with each feature's tasks and the xlsx download. The xlsx export itself lives in `shared/assets/xlsx-export.js`.
+Workflow mode may group features (`featureGroups[]` in
+`estimation-inputs.json`, see `workflow-based/FLOW.md` § Feature groups). Each
+group is then scored and priced once, with its member features listed under
+it. Without groups, every feature is priced on its own, as before.
 In workflow mode the workbook adds a SYSTEM / MODULE column (rows grouped by
-system) from `workflow-based/assets/estimator-system.xlsx`; rebuild it with
+system), and a WHAT IT COVERS column after SUB-FEATURE with each feature's
+`does` sentence from the BA package, from
+`workflow-based/assets/estimator-system.xlsx`; rebuild it with
 `/usr/bin/python3 workflow-based/scripts/build-xlsx-template.py` (needs LibreOffice).
 
 ## What it produces

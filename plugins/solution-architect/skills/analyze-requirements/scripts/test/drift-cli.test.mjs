@@ -5,8 +5,12 @@ import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { hashText, sectionHashes } from '../lib/state.mjs';
+import { fileURLToPath } from 'node:url';
 
-const CLI = 'plugins/solution-architect/skills/analyze-requirements/scripts/drift.mjs';
+// The skill's own folder, so the scripts run from any working directory.
+const SKILL = fileURLToPath(new URL('../../', import.meta.url));
+
+const CLI = `${SKILL}scripts/drift.mjs`;
 const ARCH = '## 1 Goals and Scope\n\na\n\n## 13 Quality Requirements and SLOs\n\nb\n';
 
 // spawnSync never throws on a non-zero exit and always hands back both

@@ -184,6 +184,41 @@ textarea, input, select { font-size:.92rem; }
 @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { color-scheme:dark; } }
 :root[data-theme="dark"] { color-scheme:dark; }
 select option, select optgroup { background:var(--sheet); color:var(--ink); }
+/* the task table per feature, and the links between a score and the tasks it cites (score review and estimate page) */
+details.tasks { margin-top:.7rem; border:1px solid var(--grid); border-radius:.3rem; background:var(--paper); }
+details.tasks summary { cursor:pointer; padding:.45rem .7rem; font-size:.76rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-dim); }
+details.tasks summary:hover { color:var(--ink); }
+details.tasks table { width:100%; border-collapse:collapse; font-size:.8rem; }
+details.tasks th { text-align:left; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-dim); padding:.3rem .7rem; border-top:1px solid var(--rule); }
+details.tasks td { padding:.35rem .7rem; border-top:1px solid var(--grid); vertical-align:top; }
+details.tasks .r { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+details.tasks td .dim { font-size:.72rem; }
+.conf { font-size:.7rem; font-weight:700; } .conf.c-LOW { color:var(--mark); } .conf.c-MED { color:var(--hi-line); } .conf.c-HIGH { color:var(--ok); }
+details.tasks td.n { color:var(--ink-dim); width:2.2rem; } details.tasks td.box { color:var(--ink-dim); font-size:.76rem; white-space:nowrap; }
+details.tasks .step { display:inline-block; font-size:.68rem; color:var(--ink-dim); border:1px solid var(--rule); border-radius:.2rem; padding:0 .3rem; margin-right:.35rem; white-space:nowrap; text-transform:none; letter-spacing:0; }
+details.tasks .step.new { color:var(--hi-line); border-color:var(--hi-line); }
+details.tasks summary .warn, .fwarn { color:var(--hi-line); font-weight:700; text-transform:none; letter-spacing:0; }
+details.tasks tbody tr { transition:background-color .12s var(--ease), box-shadow .12s var(--ease); }
+details.tasks tbody tr.lit { background:var(--hl-bg); box-shadow:inset 3px 0 0 var(--hi-line); }
+details.tasks tbody tr.flash { animation:rowflash 1.3s ease-out; }
+@keyframes rowflash { 0%, 35% { background:var(--hl-bg); box-shadow:inset 3px 0 0 var(--hi-line); } }
+.factor { transition:opacity .15s var(--ease); } .factor.fade { opacity:.35; }
+.cites { display:flex; flex-wrap:wrap; gap:.2rem; margin-top:.35rem; }
+.cite { font:inherit; font-size:.7rem; font-weight:600; padding:0 .4rem; border:1px solid var(--rule); border-radius:.8rem; background:var(--paper); color:var(--ink); cursor:pointer; font-variant-numeric:tabular-nums; }
+.cite:hover, .cite:focus-visible, .cite.lit { background:var(--hl-bg); border-color:var(--hi-line); }
+.cite.gone { text-decoration:line-through; color:var(--ink-dim); cursor:default; }
+.fwarn { font-size:.7rem; margin-top:.3rem; }
+@media (prefers-reduced-motion:reduce) { details.tasks tbody tr, .factor { transition:none; } details.tasks tbody tr.flash { animation:none; } }
+/* one estimate page: the tokens tasks.css needs, the workbook reminder, the idle components */
+:root { --hl-bg:color-mix(in srgb, var(--hi-line) 13%, var(--sheet)); --ease:cubic-bezier(.2,0,0,1); }
+.btn.primary { background:var(--ink); color:var(--sheet); border-color:var(--ink); }
+.quiet { font-size:.8rem; color:var(--ink-dim); }
+dialog { border:1px solid var(--rule); background:var(--sheet); color:var(--ink); padding:1rem 1.2rem; box-shadow:0 18px 60px #0006; border-radius:.4rem; }
+dialog::backdrop { background:rgb(10 14 18 / .45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+.dlg-foot { display:flex; justify-content:flex-end; align-items:center; gap:.5rem; margin-top:.8rem; border-top:1px solid var(--rule); padding-top:.8rem; }
+tr.ftasks > td { border-top:0; padding-top:0; }
+tr.ftasks details.tasks { margin-top:0; }
+#idle-list li { margin:.2rem 0; }
 </style>
 </head>
 <body>
@@ -194,7 +229,6 @@ select option, select optgroup { background:var(--sheet); color:var(--ink); }
       <p class="sub" id="subline"></p>
     </div>
     <div class="head-ctl">
-      <nav class="view pages" aria-label="Estimate view"><a href="estimate.html" aria-current="page">Workflow-based</a><a href="estimate-components.html">Component-based</a></nav>
       <button class="btn" id="theme" type="button">Dark</button>
     </div>
   </div>
@@ -211,17 +245,18 @@ select option, select optgroup { background:var(--sheet); color:var(--ink); }
     <p class="sec-lead">The price for this scope, stated once. Lead with the range; if a single fixed number is unavoidable, quote the confident figure.</p>
     <div class="headline" id="headline"></div>
     <div class="buildup internal" id="buildup"></div>
+    <p class="internal"><button class="btn primary" id="xlsx" type="button" title="every feature as the v2 estimator workbook">↓ Download xlsx</button> <span class="quiet">Adjust stack familiarity or any score in the workbook; it reprices itself.</span></p>
   </section>
 
   <section class="card" id="systems">
     <h2>By system</h2>
-    <p class="sec-lead">The systems and workflows the PO confirmed. The price is quoted for the whole project and per milestone, not per system: shared features such as notifications serve several systems at once. <span class="internal">Hours and tasks per feature are on the Component-based page.</span></p>
+    <p class="sec-lead">The systems and workflows the PO confirmed. The price is quoted for the whole project and per milestone, not per system: shared features such as notifications serve several systems at once. <span class="internal">Each feature&#39;s tasks and hours fold open under it in Workflows &amp; features.</span></p>
     <div class="systems" id="syscards"></div>
   </section>
 
   <section class="card" id="breakdown">
     <h2>Workflows &amp; features</h2>
-    <p class="sec-lead">Every feature sits on the workflow step it serves. Hover a diagram box or a feature to see the connections; click to pin them. <span class="internal">A pinned step opens on the Component-based page with its hours and tasks.</span></p>
+    <p class="sec-lead">Every feature sits on the workflow step it serves. Hover a diagram box or a feature to see the connections; click to pin them. <span class="internal">Open a feature&#39;s tasks to see the work behind its price.</span></p>
     <div id="blocks"></div>
   </section>
 
@@ -237,6 +272,12 @@ select option, select optgroup { background:var(--sheet); color:var(--ink); }
     <div class="twocol"><div><h3>Assumptions</h3><ul id="assume"></ul></div><div><h3>Exclusions</h3><ul id="exclude"></ul></div></div>
   </section>
 
+  <section class="card internal hide" id="idle">
+    <h2>Components that build no feature</h2>
+    <p class="sec-lead">In the architecture, outside this price; each says why.</p>
+    <ul id="idle-list"></ul>
+  </section>
+
   <section class="card internal" id="method">
     <h2>Method</h2>
     <p class="sec-lead">Estimator v2: five weighted scores per feature price it on continuous bands; the project roll-up adds the work feature scoring never captures.</p>
@@ -249,11 +290,14 @@ select option, select optgroup { background:var(--sheet); color:var(--ink); }
 
 <div class="pinbar hide" id="pinbar" role="status">
   <span>📌</span><div class="pin-txt"><b id="pinLabel"></b><small id="pinCount"></small></div>
-  <a class="btn internal hide" id="pinFeat" href="#">Hours &amp; tasks on Component-based page →</a>
   <button class="btn" id="pinPrev" type="button" title="Previous (k)">↑</button>
   <button class="btn" id="pinNext" type="button" title="Next (j)">↓ Next</button>
   <button class="btn" id="pinClear" type="button" title="Esc">Clear</button>
 </div>
+
+<dialog id="xlsx-remind" aria-labelledby="xlsx-remind-title" style="max-width:32rem"><p><b id="xlsx-remind-title">Review the Project Roll-up tab</b></p>
+  <p>The workbook's last tab, Project Roll-up, sets the project context levels, the work outside features (foundation, QA, DevOps, PM…) and contingency. These change the final cost. Review and update them before you use the workbook's price.</p>
+  <div class="dlg-foot"><form method="dialog"><button class="btn primary">Got it</button></form></div></dialog>
 
 <script type="application/json" id="page-data"><!-- slot:DATA --></script>
 <script type="module">
@@ -262,7 +306,7 @@ const DATA = PAGE.data;
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// ---- price sections, shared by the Workflow-based and Component-based pages ----
+// ---- price sections of the estimate page ----
 // Every amount arrives computed in PAGE (scripts/lib/page-view.mjs); this
 // formats and places them and prices nothing.
 const viewMoney = (n) => `${PAGE.currency === 'USD' ? '$' : `${PAGE.currency} `}${Math.round(n).toLocaleString('en-US')}`;
@@ -282,7 +326,7 @@ function viewSummary(v) {
   const p = v.price; const base = p.adjustedBase; const out = base + p.overheads.amount;
   viewHeadline(p);
   const rows = [
-    { lbl: 'Feature build', note: `${v.featureCount} scored features`, from: 0, to: p.featurePoints, amt: viewMoney(p.featurePoints) },
+    { lbl: 'Feature build', note: v.groupCount ? `${v.featureCount} features in ${v.groupCount} scored groups` : `${v.featureCount} scored features`, from: 0, to: p.featurePoints, amt: viewMoney(p.featurePoints) },
     { lbl: `× ${p.contextMultiplier.toFixed(2)} project context`, note: 'spec quality, decisions, compliance, familiarity', from: p.featurePoints, to: base, amt: `+${viewMoney(base - p.featurePoints)}` },
     { lbl: `+ ${Math.round(p.overheads.totalPct * 100)}% work outside features`, note: 'foundation, discovery, UX, QA, DevOps, docs, PM, integration', from: base, to: out, amt: `+${viewMoney(p.overheads.amount)}` },
     { lbl: `+ ${(p.contingencyRate * 100).toFixed(1)}% contingency`, note: 'known unknowns inside the agreed scope', from: out, to: p.p50, amt: `+${viewMoney(p.contingencyAmount)}` },
@@ -290,6 +334,25 @@ function viewSummary(v) {
     { lbl: 'Range to present', note: 'expected cost → worst realistic case, rounded up to 500', from: p.presentLow, to: p.presentHigh, amt: `${viewMoney(p.presentLow)}–${viewMoney(p.presentHigh)}`, cls: 'range' },
   ];
   $('#buildup').innerHTML = `<h3>How the price builds up</h3>${rows.map((r) => viewBuRow(r, p.presentHigh || 1)).join('')}`;
+}
+// Feature groups, when the estimate has them: each scored and priced once,
+// its members listed under it. A card placed right after the summary.
+function viewGroupRow(g) {
+  const sc = ['tech', 'size', 'deps', 'unc', 'risk'].map((k) => g.scores[k]).join(' · ');
+  return `<tr data-group="${esc(g.id)}"><td><span class="dim num">${esc(g.id)}</span> <b>${esc(g.name)}</b>${g.note ? `<div class="dim">${esc(g.note)}</div>` : ''}
+    <div>${g.members.map((f) => `<span class="chip" data-f="${esc(f.id)}" title="${esc(f.system ?? '')}">${esc(f.id)} ${esc(f.name)}</span>`).join('')}</div></td>
+    <td class="r num">${sc}</td><td class="r num">${g.scoreTotal.toFixed(1)} · ${esc(g.tier)}</td>
+    <td class="r num"><b>${viewMoney(g.point)}</b><div class="dim">${viewMoney(g.low)}–${viewMoney(g.high)}</div>${g.flag ? `<div class="dim">⚑ ${esc(g.flag)}</div>` : ''}</td></tr>`;
+}
+function viewGroups(page) {
+  if (!page.groups || document.getElementById('fgroups')) return;
+  const total = page.groups.reduce((n, g) => n + g.point, 0);
+  const sec = document.createElement('section');
+  sec.className = 'card'; sec.id = 'fgroups';
+  sec.innerHTML = `<h2>Feature groups</h2><p class="sec-lead">${page.view.featureCount} features in ${page.groups.length} groups. Each group is scored and priced once; its features are listed under it.</p>
+    <table class="kv fgroups"><tr><th>Group and its features</th><th class="r">Tech · Size · Deps · Unc · Risk</th><th class="r">Σ · tier</th><th class="r">Price</th></tr>
+    ${page.groups.map(viewGroupRow).join('')}<tr class="sum"><td colspan="3">Feature build</td><td class="r">${viewMoney(total)}</td></tr></table>`;
+  document.getElementById('summary').after(sec);
 }
 function viewMs(m) {
   const n = m.features.length;
@@ -326,6 +389,60 @@ function viewMethod(v) {
     ['Implied rate at the expected cost', e.rate === null ? '—' : `${viewMoney(e.rate)}/h`]);
 }
 
+// ---- tasks per feature: one table across the components that build it ----
+// TASKS[component]: [name, low, expected, high, confidence, assumptions, features, source, id].
+// A task shared by k features counts 1/k of its hours on each card, so the
+// cards add up to the project total.
+const pert = (x) => x[2]; // expected hours from estimation.json (agentic baselines)
+const hoursOf = (id) => Math.round((typeof TASKS === 'undefined' ? [] : TASKS[id] || []).reduce((n, x) => n + pert(x), 0));
+const tasksFor = (id, capId) => (TASKS[id] || []).filter((x) => x[6].includes(capId));
+const hrs1 = (n) => Math.round(n * 10) / 10; // one decimal: a 1/5 share of 7.3h is 1.5h, not 1h
+const hoursFor = (id, capId) => hrs1(tasksFor(id, capId).reduce((n, x) => n + pert(x) / x[6].length, 0));
+const sysHours = (ids) => Math.round(COMPS.flatMap((b) => TASKS[b.id] || []).filter((x) => x[6].some((f) => ids.includes(f))).reduce((n, x) => n + pert(x), 0));
+function sharedNote(x, capId) {
+  const others = x[6].filter((f) => f !== capId);
+  return others.length ? `<div class="dim">shared with ${others.map(esc).join(', ')} · 1/${x[6].length} of its ${hrs1(pert(x))}h counted here</div>` : '';
+}
+// where a task comes from: "WF-002:Pack" shows as Pack (the card names the workflow); "new" is work the BA package never named
+const stepTag = (src) => (src ? `<span class="step${src === 'new' ? ' new' : ''}">${esc(src.replace(/^WF-[^:]+:/, ''))}</span>` : '');
+function taskRow([x, b], i, capId) {
+  const note = x[5] ? `<div class="dim">${esc(x[5])}</div>` : '';
+  return `<tr data-task="${esc(x[8])}"><td class="n">t${i + 1}</td><td class="task">${stepTag(x[7])}${esc(x[0])}${note}${sharedNote(x, capId)}</td><td class="box">${esc(b.name)}</td>`
+    + `<td class="r">${x[1]} / ${x[2]} / ${x[3]}</td><td class="r share"><b>${hrs1(pert(x) / x[6].length)}h</b></td><td><span class="conf c-${x[4]}">${x[4]}</span></td></tr>`;
+}
+const featureTasks = (by, capId) => by.flatMap((bid) => tasksFor(bid, capId).map((x) => [x, compById[bid]]));
+// new work (source "new") the Uncertainty score does not cite
+const uncitedNew = (capId, rows) => rows.filter(([x]) => x[7] === 'new' && !(PAGE.cites?.[capId]?.unc.tasks ?? []).includes(x[8]));
+function featureTasksHtml(by, capId) {
+  const rows = featureTasks(by, capId);
+  const hrs = hrs1(rows.reduce((n, [x]) => n + pert(x) / x[6].length, 0));
+  const fresh = rows.filter(([x]) => x[7] === 'new').length; const loose = uncitedNew(capId, rows).length;
+  const warn = loose ? ` <span class="warn">⚠ ${loose} new, not cited</span>` : '';
+  return `<details class="tasks"><summary>Tasks · ${rows.length} tasks · ${hrs}h · ${by.length} components${fresh ? ` · ${fresh} new` : ''}${warn}</summary>`
+    + `<table><thead><tr><th>#</th><th>Task</th><th>Component</th><th class="r">Low / Expected / High h</th><th class="r">This feature</th><th>Confidence</th></tr></thead>`
+    + `<tbody>${rows.map((r, i) => taskRow(r, i, capId)).join('')}</tbody></table></details>`;
+}
+// ---- one estimate page: each feature's tasks, the components that build nothing, the workbook ----
+// The tasks are feature-tasks.js's table, read-only; the workbook export is
+// the shared xlsx-export.js, inlined at the XLSX slot below this script.
+const TASKS = PAGE.tasks; const COMPS = PAGE.comps;
+const compById = Object.fromEntries(COMPS.map((c) => [c.id, c]));
+const featTasksHtml = (id) => featureTasksHtml(COMPS.map((c) => c.id).filter((b) => tasksFor(b, id).length), id);
+function viewIdle(page) {
+  $('#idle').classList.toggle('hide', !page.idle.length);
+  $('#idle-list').innerHTML = page.idle.map((c) => `<li><b>${esc(c.name)}</b> · ${esc(c.reason)}</li>`).join('');
+}
+const XLSX_SOURCE = {
+  rows: () => PAGE.xlsx.rows, container: (row) => row.container, levels: () => PAGE.xlsx.levels,
+  template: () => PAGE.xlsx.template, system: (row) => row.system, // the SYSTEM / MODULE workbook (estimator-system.xlsx)
+  register: () => PAGE.xlsx.register, // project name, assumptions, exclusions
+  coverage: () => PAGE.xlsx.coverage, // source-document items and the feature that builds each, or null
+};
+{ // the shared workbook export, block-scoped so its helpers never collide with this page's
+<!-- slot:XLSX -->
+}
+$('#xlsx').onclick = () => { window.__downloadXlsx(); $('#xlsx-remind').showModal(); }; // the download runs on; the reminder shows meanwhile
+
 // the client's features (business capabilities) on their workflow steps; priced through the engineering features above
 const FEATS = DATA.systems.flatMap((s) => s.features.map((f) => ({ ...f, sys: s })));
 const byId = Object.fromEntries(FEATS.map((f) => [f.id, f]));
@@ -352,7 +469,8 @@ function featureView(s) {
   return `<table class="bd"><tr><th>ID</th><th>Feature</th><th>Workflow steps</th></tr>${s.features.map((f0) => {
     const f = byId[f0.id];
     const steps = f.steps.includes('*') ? '<span class="chip">every system</span>' : f.steps.length ? f.steps.map((r) => `<span class="chip">${esc(stepName(r))}</span>`).join('') : '<span class="chip">not on a workflow step</span>';
-    return `<tr data-feat="${f.id}"><td class="dim num">${f.id}</td><td><div class="fname">${esc(f.name)}</div><div class="fdoes">${esc(f.does)}</div></td><td>${steps}</td></tr>`; }).join('')}</table>`;
+    return `<tr data-feat="${f.id}"><td class="dim num">${f.id}</td><td><div class="fname">${esc(f.name)}</div><div class="fdoes">${esc(f.does)}</div></td><td>${steps}</td></tr>`
+      + `<tr class="ftasks internal"><td></td><td colspan="2" data-ftasks="${f.id}">${featTasksHtml(f.id)}</td></tr>`; }).join('')}</table>`;
 }
 function renderBreakdown() {
   $('#blocks').innerHTML = DATA.systems.map((s, i) => {
@@ -390,8 +508,7 @@ let pin = null;
 const onScreen = (x) => !x.closest('.hide, details:not([open])') && x.getClientRects().length > 0;
 const litParts = () => [...document.querySelectorAll('.flow g.node.hl, tr[data-feat].hl')].filter(onScreen);
 function showPin() { const n = litParts(); const [r, f] = pin.hit; $('#pinLabel').textContent = pin.label;
-  $('#pinCount').textContent = `${r.size} step${r.size === 1 ? '' : 's'} · ${f.size} feature${f.size === 1 ? '' : 's'} · ${pin.i + 1}/${n.length}`; $('#pinbar').classList.remove('hide');
-  $('#pinFeat').classList.toggle('hide', !pin.ref); if (pin.ref) $('#pinFeat').href = `estimate-components.html#step=${encodeURIComponent(pin.ref)}`; }
+  $('#pinCount').textContent = `${r.size} step${r.size === 1 ? '' : 's'} · ${f.size} feature${f.size === 1 ? '' : 's'} · ${pin.i + 1}/${n.length}`; $('#pinbar').classList.remove('hide'); }
 function jump(d) { const n = litParts(); if (!n.length) return; pin.i = (pin.i + d + n.length) % n.length;
   n.forEach((x) => x.classList.remove('cur')); n[pin.i].classList.add('cur'); n[pin.i].scrollIntoView({ block: 'center', behavior: 'smooth' }); showPin(); }
 function unpin() { pin = null; clearHl(); $('#pinbar').classList.add('hide'); }
@@ -409,7 +526,7 @@ $('#pinNext').onclick = () => jump(1); $('#pinPrev').onclick = () => jump(-1); $
 // ---- page identity ----
 // ---- render + theme + diagrams ----
 $('#subline').textContent = `${DATA.systems.length} systems · ${DATA.systems.reduce((n, s) => n + s.features.length, 0)} features · scope reviewed by the PO, scores reviewed internally · prices in ${PAGE.currency}`;
-viewSummary(PAGE.view); renderSystems(); renderBreakdown(); viewRoadmap(PAGE); viewMethod(PAGE.view);
+viewSummary(PAGE.view); viewGroups(PAGE); renderSystems(); renderBreakdown(); viewRoadmap(PAGE); viewMethod(PAGE.view); viewIdle(PAGE);
 const dark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
 const src = [...document.querySelectorAll('pre.mermaid')].map((p) => p.textContent);
 let mermaid;

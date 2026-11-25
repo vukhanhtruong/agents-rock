@@ -1,4 +1,4 @@
-# Interview — prereq gate, client context, profile
+# Interview — prereq gate, client context, the brief, pricing
 
 Read before asking anything. Pre-fill from evidence, ask only holes, one
 question at a time.
@@ -10,51 +10,57 @@ Both files must exist or the skill stops:
 - No ARCHITECTURE.md → stop: "run the analyze-requirements skill first."
 - No estimation.json → stop: "run the estimate skill first."
 
-Read ARCHITECTURE.md, estimation.json, and estimation.md. Load the firm
-profile (see §3). Then state what is already known: scope, milestones,
-cost, risks, tech stack. The user corrects anything stale before questions
-begin.
+Read ARCHITECTURE.md, estimation.json, estimation.md and the client's own
+documents in the lead (brief, requirements, answers). Then state what is
+already known: scope, milestones, the price the estimate gives, risks, tech
+stack, hosting. The user corrects anything stale before questions begin.
 
 ## 1. Client context — the only-human-knows questions
 
-1. Client name, and who decides (owner? IT manager? founder?).
+1. Client name, who the proposal is for (shown on the cover), and who decides.
 2. **Tech level: non-tech / low-tech / technical.** This sets the document's
    language everywhere — non-tech bans jargon outright (the validator
    enforces a deny-list; `jargon_allow` in frontmatter overrides per term
    when the client themselves uses it).
-3. The client's business problem, in their words — seeds Background &
-   Objectives.
+3. The client's business problem, in their words.
 4. What the client cares about most: price, speed, or reliability — shapes
-   the Executive Summary's emphasis.
-5. Validity period — default 30 days from today; compute the date for
-   `valid_until`.
+   the summary's emphasis.
 
-## 2. Gaps + confirmation
+## 2. The brief
 
-- Out-of-scope items beyond what estimation.md already excludes?
-- Anything the client already rejected or demanded (constraints)?
-- Anything in ARCHITECTURE.md or estimation.md that conflicts or is unclear
-  → ask, never guess.
+1. **Contents.** The contents is fixed (`references/writing.md` §2): Executive
+   summary, Proposed solution, Price, Assumptions and exclusions, How it
+   works, Hosting and security (with the monthly running costs), Delivery plan
+   and acceptance, References. Tell the human when the brief asks for another
+   order; the standard order still applies.
+2. **Extra sections.** What does the brief ask for beyond that — background
+   and objectives, AI and data safeguards, a deep dive, prices in another
+   currency? Each becomes a `###` inside the part it belongs to.
+3. **Cloud.** Where will it run: AWS (`cloud: aws`, official AWS icons),
+   another cloud (`other`, neutral icons, no AWS name anywhere), or no cloud
+   at all (`none`: the diagram still uses grouped frames — the user's PC, the
+   office network).
+4. Out-of-scope items beyond what estimation.md already excludes; anything
+   the client already rejected or demanded; anything in the evidence that
+   conflicts → ask, never guess.
 
-## 3. Firm profile
+## 3. Pricing — ask before writing any price
 
-Lookup order: `<project>/.claude/proposal-profile.json` →
-`~/.claude/proposal-profile.json` → none. Project scope wins when both exist.
+Ask, in one message, before a price table or a total is written:
 
-Shape:
+1. Has the PM prepared a price file or a delivery plan (phases, durations,
+   team)? If yes, get its path. The PM's file is then the source of every
+   price and every duration (`price-source.json`, kind `pm-file`), and its
+   plan feeds the delivery plan.
+2. How should prices show: **by feature** (default, grouped by product area),
+   **by phase**, or **exactly as the PM's file** lays them out?
 
-```json
-{
-  "firm": "Code Engine Studio",
-  "contact": "hello@codeenginestudio.com",
-  "website": "https://codeenginestudio.com",
-  "blurb": "One-paragraph plain-language introduction.",
-  "relevant_work": [{ "name": "Clinic scheduler", "oneliner": "what it was, outcome" }]
-}
-```
+Without a PM file the price comes from the estimate, or from the lead's
+recalculated Ballpark workbook (`--workbook`, or `price-source.json` kind
+`workbook-rows` for its per-feature rows). The total is written as the source
+gives it: a range when the estimate gives a range, one number when the
+workbook or the PM's file gives one.
 
-- Found → show it, confirm or edit; save edits back to the same scope.
-- Not found → interview the fields, then ask: "store globally
-  (~/.claude/proposal-profile.json) or project-level
-  (.claude/proposal-profile.json)?" and write the chosen file.
-- Corrupt/unreadable → warn, re-interview, rewrite.
+Never ask for, or write, a quote validity date: validity is agreed in the
+meeting or by email. There is no company profile to collect; the cover and
+footer carry the Code Engine Studio brand.

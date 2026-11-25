@@ -1,4 +1,4 @@
-// ---- price sections, shared by the Workflow-based and Component-based pages ----
+// ---- price sections of the estimate page ----
 // Every amount arrives computed in PAGE (scripts/lib/page-view.mjs); this
 // formats and places them and prices nothing.
 const viewMoney = (n) => `${PAGE.currency === 'USD' ? '$' : `${PAGE.currency} `}${Math.round(n).toLocaleString('en-US')}`;
@@ -18,7 +18,7 @@ function viewSummary(v) {
   const p = v.price; const base = p.adjustedBase; const out = base + p.overheads.amount;
   viewHeadline(p);
   const rows = [
-    { lbl: 'Feature build', note: `${v.featureCount} scored features`, from: 0, to: p.featurePoints, amt: viewMoney(p.featurePoints) },
+    { lbl: 'Feature build', note: v.groupCount ? `${v.featureCount} features in ${v.groupCount} scored groups` : `${v.featureCount} scored features`, from: 0, to: p.featurePoints, amt: viewMoney(p.featurePoints) },
     { lbl: `× ${p.contextMultiplier.toFixed(2)} project context`, note: 'spec quality, decisions, compliance, familiarity', from: p.featurePoints, to: base, amt: `+${viewMoney(base - p.featurePoints)}` },
     { lbl: `+ ${Math.round(p.overheads.totalPct * 100)}% work outside features`, note: 'foundation, discovery, UX, QA, DevOps, docs, PM, integration', from: base, to: out, amt: `+${viewMoney(p.overheads.amount)}` },
     { lbl: `+ ${(p.contingencyRate * 100).toFixed(1)}% contingency`, note: 'known unknowns inside the agreed scope', from: out, to: p.p50, amt: `+${viewMoney(p.contingencyAmount)}` },
@@ -26,6 +26,25 @@ function viewSummary(v) {
     { lbl: 'Range to present', note: 'expected cost → worst realistic case, rounded up to 500', from: p.presentLow, to: p.presentHigh, amt: `${viewMoney(p.presentLow)}–${viewMoney(p.presentHigh)}`, cls: 'range' },
   ];
   $('#buildup').innerHTML = `<h3>How the price builds up</h3>${rows.map((r) => viewBuRow(r, p.presentHigh || 1)).join('')}`;
+}
+// Feature groups, when the estimate has them: each scored and priced once,
+// its members listed under it. A card placed right after the summary.
+function viewGroupRow(g) {
+  const sc = ['tech', 'size', 'deps', 'unc', 'risk'].map((k) => g.scores[k]).join(' · ');
+  return `<tr data-group="${esc(g.id)}"><td><span class="dim num">${esc(g.id)}</span> <b>${esc(g.name)}</b>${g.note ? `<div class="dim">${esc(g.note)}</div>` : ''}
+    <div>${g.members.map((f) => `<span class="chip" data-f="${esc(f.id)}" title="${esc(f.system ?? '')}">${esc(f.id)} ${esc(f.name)}</span>`).join('')}</div></td>
+    <td class="r num">${sc}</td><td class="r num">${g.scoreTotal.toFixed(1)} · ${esc(g.tier)}</td>
+    <td class="r num"><b>${viewMoney(g.point)}</b><div class="dim">${viewMoney(g.low)}–${viewMoney(g.high)}</div>${g.flag ? `<div class="dim">⚑ ${esc(g.flag)}</div>` : ''}</td></tr>`;
+}
+function viewGroups(page) {
+  if (!page.groups || document.getElementById('fgroups')) return;
+  const total = page.groups.reduce((n, g) => n + g.point, 0);
+  const sec = document.createElement('section');
+  sec.className = 'card'; sec.id = 'fgroups';
+  sec.innerHTML = `<h2>Feature groups</h2><p class="sec-lead">${page.view.featureCount} features in ${page.groups.length} groups. Each group is scored and priced once; its features are listed under it.</p>
+    <table class="kv fgroups"><tr><th>Group and its features</th><th class="r">Tech · Size · Deps · Unc · Risk</th><th class="r">Σ · tier</th><th class="r">Price</th></tr>
+    ${page.groups.map(viewGroupRow).join('')}<tr class="sum"><td colspan="3">Feature build</td><td class="r">${viewMoney(total)}</td></tr></table>`;
+  document.getElementById('summary').after(sec);
 }
 function viewMs(m) {
   const n = m.features.length;

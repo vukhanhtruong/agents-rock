@@ -4,8 +4,12 @@ import { spawnSync, execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const BIN = 'plugins/solution-architect/skills/analyze-requirements/scripts';
+// The skill's own folder, so the scripts run from any working directory.
+const SKILL = fileURLToPath(new URL('../../', import.meta.url));
+
+const BIN = `${SKILL}scripts`;
 const ARCH = `---
 name: atlas
 docVersion: 1.2.0

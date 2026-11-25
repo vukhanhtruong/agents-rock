@@ -42,15 +42,18 @@ test('prices carry the currency code when it is not USD', { skip }, async () => 
   } finally { await page.close(); }
 });
 
-test('Component-based page: read-only, tasks with hours, no errors', { skip }, async () => {
-  const page = await openPage(pages()('estimate-components.html'));
+// One estimate page: each feature row folds its tasks, components that build
+// nothing are listed, and nothing links to the old Component-based page.
+test('Workflow-based page: tasks per feature, components that build nothing, one page', { skip }, async () => {
+  const sourced = (i) => { i.components.find((c) => c.id === 'api.billing').tasks[0].source = 'FR-005'; };
+  const page = await openPage(pages(sourced)('estimate.html'));
   try {
     await settle();
     assert.deepEqual(page.errors, []);
-    assert.equal(await page.eval(`document.querySelectorAll('.pick button').length`), 0);
-    assert.equal(await page.eval(`getComputedStyle(document.querySelector('.bar')).display`), 'none');
-    assert.match(await text(page, '#headline'), /\$39,000 – \$48,500/);
-    assert.match(await page.eval(`document.body.textContent`), /Three-way match/);
+    assert.match(await text(page, '[data-ftasks="FEAT-005"] summary'), /Tasks · 3 tasks/);
+    assert.match(await text(page, '[data-ftasks="FEAT-005"] tr[data-task="billing-match"]'), /FR-005Three-way match/);
+    assert.match(await text(page, '#idle'), /Operations Database/);
+    assert.doesNotMatch(await page.eval('document.documentElement.outerHTML'), /estimate-components\.html|Component-based/);
   } finally { await page.close(); }
 });
 
@@ -63,7 +66,7 @@ async function exportedWorkbook(url) {
 }
 
 test('the workbook export: rows grouped by system, SYSTEM / MODULE in A, 8 tasks, familiarity level 1', { skip }, async () => {
-  const files = readZip(await exportedWorkbook(pages()('estimate-components.html')));
+  const files = readZip(await exportedWorkbook(pages()('estimate.html')));
   const sheet = (n) => files.get(`xl/worksheets/${n}`).toString('utf8');
   const inline = (ref, text) => new RegExp(`<c r="${ref}"[^>]*t="inlineStr"><is><t>${text}</t>`);
   assert.match(sheet('sheet2.xml'), inline('A7', 'Warehouse operations'));
@@ -71,14 +74,24 @@ test('the workbook export: rows grouped by system, SYSTEM / MODULE in A, 8 tasks
   assert.match(sheet('sheet2.xml'), inline('B8', 'Short-pack alert'));
   assert.match(sheet('sheet2.xml'), inline('A9', 'Orders &amp; invoicing'));
   assert.match(sheet('sheet2.xml'), /<c r="H7"[^>]*><f[^>]*>[^<]*SUMPRODUCT/); // the export keeps a live formula
-  ['MILESTONE', 'CONTAINER', 'WHY THIS TIER'].forEach((h, i) => assert.match(sheet('sheet2.xml'), inline(`${'OPQ'[i]}6`, h)));
+  // 40 wired rows (7-46): the subtotal sums all of them and no overflow note is written.
+  assert.match(sheet('sheet2.xml'), /<c r="J47"[^>]*><f[^>]*>SUM\(\$J\$7:\$J\$46\)/);
+  assert.doesNotMatch(sheet('sheet2.xml'), /<c r="A48"/);
+  ['MILESTONE', 'CONTAINER', 'WHY THIS TIER', 'FEATURE GROUP', 'SUB-FEATURE', 'WHAT IT COVERS'].forEach((h, i) => assert.match(sheet('sheet2.xml'), inline(`${'OPQRST'[i]}6`, h)));
+  assert.match(sheet('sheet2.xml'), inline('T7', 'Moves an order through each stage, with task views per role'));
+  // T is widened on its own; the template's O-AA band is split around it, never overlapped.
+  assert.match(sheet('sheet2.xml'), /<col [^>]*max="20" min="20"[^>]*width="70"/);
+  assert.match(sheet('sheet2.xml'), /<col [^>]*max="19" min="15"/);
+  assert.match(sheet('sheet2.xml'), /<col [^>]*max="27" min="21"/);
+  assert.match(sheet('sheet2.xml'), inline('R7', 'M1'));
+  assert.match(sheet('sheet2.xml'), inline('S8', 'M1.2'));
   assert.equal((sheet('sheet6.xml').match(/<row r=/g) ?? []).length, 9); // header + 8 tasks
   assert.match(sheet('sheet5.xml'), /<c r="C12"[^>]*><v>1<\/v>/); // stackFamiliarity
   assert.match(files.get('xl/workbook.xml').toString('utf8'), /Task Breakdown[\s\S]*Score Rationale|Score Rationale[\s\S]*Task Breakdown/);
 });
 
 test('download xlsx starts the download, then reminds to review the Project Roll-up tab', { skip }, async () => {
-  const page = await openPage(pages()('estimate-components.html'));
+  const page = await openPage(pages()('estimate.html'));
   try {
     await settle();
     await page.eval('window.__downloadXlsx = () => { window.__dl = 1; }');
@@ -105,7 +118,7 @@ function rollupOf(files) {
 }
 
 test('the workbook carries the project name, assumptions and exclusions', { skip }, async () => {
-  const files = readZip(await exportedWorkbook(pages()('estimate-components.html')));
+  const files = readZip(await exportedWorkbook(pages()('estimate.html')));
   assert.match(files.get('xl/worksheets/sheet2.xml').toString('utf8'), /<c r="C3"[^>]*t="inlineStr"><is><t>sin-kowa-mini<\/t>/);
   const { xml, cell, shared } = rollupOf(files);
   assert.equal(cell('B61'), '<is><t>InvoiceNow is a data model only, with no live connection</t></is>');
@@ -120,7 +133,7 @@ test('the workbook carries the project name, assumptions and exclusions', { skip
 
 test('more exclusions than slots: the last slot holds the rest', { skip }, async () => {
   const more = (i) => { i.exclusions = Array.from({ length: 9 }, (_, n) => `extra ${n + 1}`); };
-  const { cell } = rollupOf(readZip(await exportedWorkbook(pages(more)('estimate-components.html'))));
+  const { cell } = rollupOf(readZip(await exportedWorkbook(pages(more)('estimate.html'))));
   assert.equal(cell('B77'), '<is><t>extra 7</t></is>');
   assert.equal(cell('B78'), '<is><t>Also: extra 8; extra 9</t></is>');
 });
@@ -139,7 +152,7 @@ function recalculated(bytes) {
 test('recalculated in LibreOffice, the Roll-up range to present equals estimation.json', { skip: skip || noOffice }, async () => {
   const dir = staged();
   execFileSync('node', [renderer, '--inputs', join(dir, 'estimation-inputs.json'), '--json', join(dir, 'estimation.json'), '--out', join(dir, 'dist')]);
-  const rollup = recalculated(await exportedWorkbook(pathToFileURL(join(dir, 'dist', 'estimate-components.html')).href))
+  const rollup = recalculated(await exportedWorkbook(pathToFileURL(join(dir, 'dist', 'estimate.html')).href))
     .get('xl/worksheets/sheet5.xml').toString('utf8');
   const value = (ref) => Number(new RegExp(`<c r="${ref}"[^>]*>(?:<f[^>]*>[^<]*</f>)?<v>([^<]*)</v>`).exec(rollup)?.[1]);
   const { presentLow, presentHigh } = JSON.parse(readFileSync(join(dir, 'estimation.json'), 'utf8')).computed.price;
@@ -173,15 +186,6 @@ test('a system with no workflow: Workflow-based page draws it, the card says so,
     assert.match(metas[1], /no workflow in the PO's document/);
     assert.doesNotMatch(await page.eval('document.body.textContent'), /suggested by us|Each system has its workflows/);
     assert.match(await text(page, 'tr[data-feat="FEAT-003"]'), /not on a workflow step/);
-  } finally { await page.close(); }
-});
-
-test('a system with no workflow: Component-based page renders clean', { skip }, async () => {
-  const page = await openPage(pages(null, noFlowsAt)('estimate-components.html'));
-  try {
-    await settle();
-    assert.deepEqual(page.errors, []);
-    assert.match(await text(page, 'tr[data-cap="FEAT-003"]'), /off-step/);
   } finally { await page.close(); }
 });
 

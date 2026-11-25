@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findChrome } from '../../../../analyze-requirements/scripts/lib/chrome.mjs';
 import { openPage } from '../../../../analyze-requirements/scripts/lib/cdp.mjs';
-import { reviewPage, componentsPage } from './stage.mjs';
+import { reviewPage } from './stage.mjs';
 
 const skip = !findChrome();
 const settle = () => new Promise((r) => setTimeout(r, 1500));
@@ -72,12 +72,3 @@ test('a mouse pick links it and does not pin; Esc clears and closes', { skip }, 
   assert.equal(await isOpen(page), false);
   assert.equal(await page.eval(`${BOX}.querySelector('input').value`), '');
 }));
-
-test('the read-only Component-based page has no picker', { skip }, async () => {
-  const page = await openPage(componentsPage());
-  try {
-    await settle();
-    assert.equal(await page.eval(`document.querySelectorAll('.lpick, select[data-link]').length`), 0);
-    assert.deepEqual(page.errors, []);
-  } finally { await page.close(); }
-});

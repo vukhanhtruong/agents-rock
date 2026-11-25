@@ -1,0 +1,10 @@
+/* one estimate page: the tokens tasks.css needs, the workbook reminder, the idle components */
+:root { --hl-bg:color-mix(in srgb, var(--hi-line) 13%, var(--sheet)); --ease:cubic-bezier(.2,0,0,1); }
+.btn.primary { background:var(--ink); color:var(--sheet); border-color:var(--ink); }
+.quiet { font-size:.8rem; color:var(--ink-dim); }
+dialog { border:1px solid var(--rule); background:var(--sheet); color:var(--ink); padding:1rem 1.2rem; box-shadow:0 18px 60px #0006; border-radius:.4rem; }
+dialog::backdrop { background:rgb(10 14 18 / .45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+.dlg-foot { display:flex; justify-content:flex-end; align-items:center; gap:.5rem; margin-top:.8rem; border-top:1px solid var(--rule); padding-top:.8rem; }
+tr.ftasks > td { border-top:0; padding-top:0; }
+tr.ftasks details.tasks { margin-top:0; }
+#idle-list li { margin:.2rem 0; }

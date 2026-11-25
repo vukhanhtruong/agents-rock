@@ -1,41 +1,46 @@
+// Layer 1 of the evaluation: the skill refuses to output. validate.mjs exits 1
+// and names each violation; render.mjs refuses the same document and writes
+// nothing, before any build tool is even loaded.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
+import { existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
+import { stageAcme } from './acme.mjs';
 
-const cli = new URL('../validate.mjs', import.meta.url).pathname;
-const computeCli = new URL('../../../estimate/classic/scripts/compute.mjs', import.meta.url).pathname;
-const inputs = new URL('../../../estimate/classic/scripts/test/fixtures/booking-inputs.json', import.meta.url).pathname;
-const passMd = new URL('./fixtures/proposal-pass.md', import.meta.url).pathname;
-const failMd = new URL('./fixtures/proposal-fail.md', import.meta.url).pathname;
-
-function estimationPath() {
-  const dir = mkdtempSync(join(tmpdir(), 'proposal-validate-'));
-  const json = join(dir, 'estimation.json');
-  execFileSync('node', [computeCli, '--inputs', inputs, '--out', json]);
-  return json;
-}
+const cli = (name) => new URL(`../${name}.mjs`, import.meta.url).pathname;
+const run = (name, args) => spawnSync('node', [cli(name), ...args], { encoding: 'utf8', env: { ...process.env, PROPOSAL_TOOL_DIR: '/nonexistent' } });
 
 test('the pass fixture validates clean', () => {
-  const out = execFileSync('node', [cli, '--md', passMd, '--estimation', estimationPath()], { encoding: 'utf8' });
-  assert.match(out, /proposal deliverable valid/);
+  const lead = stageAcme();
+  const r = run('validate', ['--md', lead.md, '--estimation', lead.estimation]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /proposal deliverable valid/);
 });
 
 test('the fail fixture exits 1 and names every violation class', () => {
-  let err;
-  try {
-    execFileSync('node', [cli, '--md', failMd, '--estimation', estimationPath()], { encoding: 'utf8' });
-  } catch (e) { err = e; }
-  assert.ok(err, 'expected non-zero exit');
-  const findings = err.stderr.toString();
-  assert.match(findings, /scenario.*removed/i);
-  assert.match(findings, /Team section was removed/i);
-  assert.match(findings, /Duration column/i);
-  assert.match(findings, /placeholder/i);
-  assert.match(findings, /valid_until/);
-  assert.match(findings, /9,999|9999/);
-  assert.match(findings, /"src"/);
-  assert.match(findings, /jargon/i);
+  const lead = stageAcme();
+  const r = run('validate', ['--md', join(lead.dir, 'proposal-fail.md'), '--estimation', lead.estimation]);
+  assert.equal(r.status, 1);
+  for (const re of [/missing part: ## Assumptions and exclusions/, /"Next steps" part is never/, /"About" part is never/, /valid_until was removed/,
+    /validity wording/, /"PRD" points into a client document/, /price \$9,999/, /a percentage needs its source/, /was not opened and checked/,
+    /AWS icon on a figure that is not AWS/, /placeholder/, /"src"/, /jargon/, /"12 weeks"/, /headline price/]) {
+    assert.match(r.stderr, re);
+  }
+});
+
+test('render refuses a failing proposal and writes nothing', () => {
+  const lead = stageAcme();
+  const out = join(lead.dir, 'dist');
+  const r = run('render', ['--md', join(lead.dir, 'proposal-fail.md'), '--estimation', lead.estimation, '--out', out]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /"Next steps" part is never/);
+  assert.equal(existsSync(out), false);
+});
+
+test('render with a valid proposal but no build tools says how to install them', () => {
+  const lead = stageAcme();
+  const r = run('render', ['--md', lead.md, '--estimation', lead.estimation, '--out', join(lead.dir, 'dist'), '--draft']);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /npm install --save-exact marked@18\.1\.1/);
 });

@@ -6,6 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildInputs } from '../lib/inputs.mjs';
 import { validateLinks } from '../lib/validate-links.mjs';
+import { fileURLToPath } from 'node:url';
+
+// The skill's own folder, so the scripts run from any working directory.
+const SKILL = fileURLToPath(new URL('../../', import.meta.url));
 
 const dir = new URL('./fixtures/docs-pass/', import.meta.url).pathname;
 
@@ -35,7 +39,7 @@ test('buildInputs assembles root-relative validator inputs', async () => {
 
 test('CLI exits 0 on the passing fixture', () => {
   const out = execFileSync('node', [
-    'plugins/solution-architect/skills/analyze-requirements/scripts/validate.mjs',
+    `${SKILL}scripts/validate.mjs`,
     '--root', dir,
     '--arch', `${dir}ARCHITECTURE.md`, '--model', `${dir}model.json`,
     '--docs', `${dir}docs/adr/0001-sample.md`,
@@ -45,7 +49,7 @@ test('CLI exits 0 on the passing fixture', () => {
 
 test('CLI exits 1 when a check fails', () => {
   assert.throws(() => execFileSync('node', [
-    'plugins/solution-architect/skills/analyze-requirements/scripts/validate.mjs',
+    `${SKILL}scripts/validate.mjs`,
     '--root', dir,
     '--arch', `${dir}ARCHITECTURE.md`, '--model', `${dir}model-broken.json`,
     '--docs', `${dir}docs/adr/0001-sample.md`,

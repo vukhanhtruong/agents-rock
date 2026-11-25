@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { embed } from '../../../../analyze-requirements/scripts/lib/embed.mjs';
 import { inlineModule, extractExports } from '../../../shared/lib/inline.mjs';
 import { SCORE_FACTORS } from '../../../shared/lib/scoring.mjs';
+import { groupOf } from './groups.mjs';
 
 const flow = (w) => ({ id: w.id, name: w.name, steps: w.steps ?? [], branches: w.branches ?? [] });
 
@@ -24,28 +25,46 @@ export const MATH_EXPORTS = ['WEIGHTS', 'BANDS', 'MODEL_PARAMS', 'weightedScore'
 
 const isParent = (c, components) => components.some((x) => x.parent === c.id);
 
+// A grouped feature shows its group's scores; groupOf tells the page to
+// price the group once and give each member an equal share.
+function scoreRows(inputs) {
+  const group = groupOf(inputs);
+  const scored = (f) => group[f.id] ?? f;
+  return Object.fromEntries(inputs.features.map((f) => [f.id, SCORE_FACTORS.map((k) => scored(f).scores[k].n)]));
+}
+// Each score's reason and the tasks it rests on (lib/cites.mjs checks them).
+export function citeRows(inputs) {
+  const group = groupOf(inputs);
+  const cite = (s) => ({ text: s.cite, tasks: s.tasks ?? [] });
+  return Object.fromEntries(inputs.features.map((f) => [f.id, Object.fromEntries(SCORE_FACTORS.map((k) => [k, cite((group[f.id] ?? f).scores[k])]))]));
+}
+const groupMap = (inputs) => (inputs.featureGroups
+  ? { groupOf: Object.fromEntries(Object.entries(groupOf(inputs)).map(([id, g]) => [id, { id: g.id, name: g.name, size: g.members.length }])) }
+  : {});
+
 export function pageData({ inputs, req, guide }) {
   const comps = inputs.components.filter((c) => !isParent(c, inputs.components));
   const nameOf = Object.fromEntries(inputs.components.map((c) => [c.id, c.name]));
   const implementsMap = Object.fromEntries(comps.map((c) => [c.id, (c.builds ?? []).map((b) => b.feature)]));
-  const scores = Object.fromEntries(inputs.features.map((f) => [f.id, SCORE_FACTORS.map((k) => f.scores[k].n)]));
+  const scores = scoreRows(inputs);
   return {
+    ...groupMap(inputs),
     data: { project: inputs.project, mapLabel: req.mapLabel, systems: req.systems.map((s) => systemData(s, req)) },
     eng: comps.map((c) => ({
       id: c.id, name: c.name, container: c.parent ? nameOf[c.parent] : c.name, milestone: c.milestone ?? '', does: c.notEstimated ?? '',
     })),
     arch: 'index.html',
     c3: Object.fromEntries(inputs.components.filter((c) => isParent(c, inputs.components)).map((c) => [c.name, c.id])),
-    implements: implementsMap, scores, anchor: guide, baseline: fingerprint([scores, implementsMap]),
+    implements: implementsMap, scores, cites: citeRows(inputs), anchor: guide, baseline: fingerprint([scores, implementsMap]),
   };
 }
 
-export function toHtml({ inputs, req, guide, template, mathSrc }) {
+export function toHtml({ inputs, req, guide, tasks = {}, template, mathSrc }) {
   return embed({
     template,
     slots: {
       TITLE: inputs.project,
-      DATA: JSON.stringify(pageData({ inputs, req, guide })).replaceAll('</script', '<\\/script'),
+      DATA: JSON.stringify({ ...pageData({ inputs, req, guide }), tasks }).replaceAll('</script', '<\\/script'),
       MATH: inlineModule(extractExports(mathSrc, MATH_EXPORTS)),
     },
   });

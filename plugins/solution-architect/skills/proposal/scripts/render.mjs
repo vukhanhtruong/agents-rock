@@ -1,64 +1,55 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { embed } from '../../analyze-requirements/scripts/lib/embed.mjs';
-import { buildFontFaces } from '../../analyze-requirements/scripts/lib/fonts.mjs';
-import { renderMarkdown, escapeHtml } from '../../analyze-requirements/scripts/lib/md-render.mjs';
-import { parseFrontmatter } from '../../analyze-requirements/scripts/lib/frontmatter.mjs';
+// Builds the proposal into <lead>/dist: --draft writes proposal-draft.html for
+// review; without it, proposal.html with proposal.docx, proposal.pdf (printed
+// from the Word file) and, when the lead has one, the estimate workbook.
+// Validation runs first and nothing is written on a finding.
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { checkProposal } from './lib/checks.mjs';
+import { loadProposal } from './lib/load.mjs';
+import { body, figureFences } from './lib/prose.mjs';
 import { isWorkflow } from './lib/workflow-lead.mjs';
 import { renderWorkflow } from './lib/workflow-cli.mjs';
+import { loadTool } from './build/tool.mjs';
+import { buildProposal } from './build/build.mjs';
 
 function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i].startsWith('--')) args[argv[i].slice(2)] = argv[++i];
+    if (!argv[i].startsWith('--')) continue;
+    const flag = argv[i].slice(2);
+    args[flag] = flag === 'draft' ? true : argv[++i];
   }
   return args;
 }
 
-const archFontsDir = new URL('../../analyze-requirements/assets/fonts/', import.meta.url).pathname;
-const templatePath = new URL('../assets/proposal-template.html', import.meta.url).pathname;
+// The Excel button: the workbook the price came from, when there is one.
+function workbookOf(args, lead) {
+  if (args.workbook) return resolve(args.workbook);
+  const file = lead.priceSource?.workbook;
+  const path = file && resolve(dirname(resolve(args.prices)), file);
+  return path && existsSync(path) ? path : undefined;
+}
+
+function fail(lines) {
+  console.error(lines.join('\n'));
+  process.exit(1);
+}
 
 const args = parseArgs(process.argv.slice(2));
+if (!args.estimation || !args.out) fail(['usage: render.mjs --md proposal.md --estimation estimation.json [--prices price-source.json | --workbook <xlsx>] --out <lead>/dist [--draft] [--tool-dir <dir>]']);
 const estimation = JSON.parse(readFileSync(args.estimation, 'utf8'));
-// A workflow-mode estimate gets the Systems & Workflows page (spec 4); no proposal.md.
-if (isWorkflow(estimation)) process.exit(renderWorkflow(args));
-const md = readFileSync(args.md, 'utf8');
-
-// Validation blocks rendering — same hard rule as the estimate skill,
-// enforced in code with no skip flag.
-const findings = checkProposal({ md, estimation });
-if (findings.length) {
-  console.error(findings.join('\n'));
-  process.exit(1);
-}
-
-if (typeof args['mermaid-bundle'] !== 'string') {
-  console.error('--mermaid-bundle is required (see analyze-requirements references/viewer.md §1)');
-  process.exit(1);
-}
-const bundle = readFileSync(args['mermaid-bundle'], 'utf8');
-if (bundle.includes('</script')) {
-  console.error('mermaid bundle carries a literal </script — rebuild it (analyze-requirements references/viewer.md §1)');
-  process.exit(1);
-}
-
-const { data: fm } = parseFrontmatter(md);
-const { html: content, headings } = renderMarkdown(md);
-const nav = headings.filter((h) => h.level === 2)
-  .map((h) => `<a href="#${h.slug}">${escapeHtml(h.text)}</a>`).join('\n');
-
-const html = embed({
-  template: readFileSync(templatePath, 'utf8'),
-  slots: {
-    TITLE: escapeHtml(`Proposal — ${fm.client}`),
-    FONTS: buildFontFaces(archFontsDir),
-    NAV: nav,
-    CONTENT: content,
-    MERMAID_BUNDLE: bundle,
-  },
-});
-
-const outPath = join(args.out, 'proposal.html');
-writeFileSync(outPath, html);
-console.log(outPath);
+const toolDir = args['tool-dir'] ?? process.env.PROPOSAL_TOOL_DIR;
+if (args.inputs || (!args.md && isWorkflow(estimation))) process.exit(await renderWorkflow(args, toolDir));
+const lead = loadProposal(args);
+const findings = [...lead.errors, ...checkProposal(lead)];
+if (findings.length) fail(findings);
+const { fm } = lead;
+const md = body(lead.md);
+const job = {
+  md, refs: lead.refs, fences: figureFences(md), lead, out: args.out, draft: Boolean(args.draft), workbook: workbookOf(args, lead),
+  meta: { title: fm.title, subtitle: fm.subtitle, preparedFor: fm.prepared_for, date: fm.date },
+};
+const built = await buildProposal(job, loadTool(toolDir));
+if (built.findings) fail(built.findings);
+console.log(built.files.join('\n'));
+if (built.notes?.length) console.error(['layout — fix before sending:', ...built.notes.map((n) => `  ${n}`)].join('\n'));

@@ -6,6 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openPage } from '../lib/cdp.mjs';
 import { findChrome } from '../lib/chrome.mjs';
+import { fileURLToPath } from 'node:url';
+
+// The skill's own folder, so the scripts run from any working directory.
+const SKILL = fileURLToPath(new URL('../../', import.meta.url));
 
 // Five batches of viewer work shipped verified only as template text. Text says a
 // rule is present; it cannot say the rule wins, that the script survived boot, or
@@ -91,7 +95,7 @@ function buildViewer() {
     // Without text below it the heading cannot reach the top: the drawer clamps.
     ...Array.from({ length: 30 }, (_, i) => `Consequence paragraph ${i + 1} fills the space under the decision.\n`)].join('\n'));
   execFileSync('node', [
-    'plugins/solution-architect/skills/analyze-requirements/scripts/render.mjs',
+    `${SKILL}scripts/render.mjs`,
     '--root', fixtures, '--arch', `${fixtures}ARCHITECTURE.md`,
     '--docs', `${fixtures}docs/adr/0001-sample.md`, stub('reflow.md', REFLOW_DOC), longAdr,
     '--out', out,
@@ -100,7 +104,7 @@ function buildViewer() {
     // 4.7 MB bundle would make the suite depend on a build step.
     '--mermaid-bundle', stub('m.js', 'var mermaid={registerLayoutLoaders(){},initialize(){},'
       + 'async render(){return {svg:"<svg/>"}}},elkLayouts={};'),
-    '--theme', 'plugins/solution-architect/skills/analyze-requirements/assets/mermaid-theme.json',
+    '--theme', `${SKILL}assets/mermaid-theme.json`,
   ], { stdio: 'pipe' });
   return join(out, 'index.html');
 }

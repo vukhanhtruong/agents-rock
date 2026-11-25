@@ -12,3 +12,10 @@ test('each task row carries the features it serves, 7th', () => {
   const out = taskTable(computeWorkflowEstimation(inputs, req, []));
   assert.deepEqual(out['api.stage'].map((x) => x[6]), [['FEAT-001', 'FEAT-002'], ['FEAT-001']]);
 });
+
+test('each task row carries its source 8th and its id 9th', () => {
+  const { inputs, req } = loadPair(fx);
+  inputs.components.find((c) => c.id === 'api.stage').tasks[0].source = 'WF-002:Pack';
+  const out = taskTable(computeWorkflowEstimation(inputs, req, []));
+  assert.deepEqual(out['api.stage'].map((x) => [x[7], x[8]]), [['WF-002:Pack', 'stage-engine'], ['', 'stage-tests']]);
+});

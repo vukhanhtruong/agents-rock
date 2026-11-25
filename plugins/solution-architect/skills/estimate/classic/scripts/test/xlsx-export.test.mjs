@@ -289,7 +289,7 @@ test('a QUICK export says on the roll-up that its figures read zero', skip, asyn
     assert.match(note, /Score the features on the Ballpark tab/); // 0 is recoverable in-sheet
     // The formulas that produce that 0 are still the template's own, so typing
     // scores in really does reprice the sheet.
-    assert.match(cellFormula(cell(ballpark(files), 'I37')) ?? '', /SUM\(\$I\$7:\$I\$36\)/);
+    assert.match(cellFormula(cell(ballpark(files), 'I47')) ?? '', /SUM\(\$I\$7:\$I\$46\)/);
     assert.match(cellFormula(cell(rollup(files), 'C20')) ?? '', /\$C\$6\*\$D\$16/);
   } finally { page.close(); }
 });
@@ -315,7 +315,7 @@ test('score math stays the template\'s: G-M are live formulas the export never t
     }
     assert.match(cell(xml, 'H7'), /Tier Reference/, 'the tier lookup must stay cross-sheet');
     // ...and the blank slots below keep theirs, so a typed-in feature prices itself.
-    assert.ok(/<f/.test(cell(xml, 'I36')), 'the last spare row lost its formula');
+    assert.ok(/<f/.test(cell(xml, 'I46')), 'the last spare row lost its formula');
   } finally { page.close(); }
 });
 
@@ -323,9 +323,9 @@ test('the template\'s FEATURE SUBTOTAL row survives the fill', skip, async () =>
   const page = await openPage(buildPage());
   try {
     const xml = ballpark(await exportedFiles(page));
-    assert.match(cellFormula(cell(xml, 'G37')) ?? '', /COUNTIF\(\$A\$7:\$A\$36/);
-    for (const ref of ['I37', 'K37', 'L37']) {
-      assert.match(cellFormula(cell(xml, ref)) ?? '', /SUM\(\$[IKL]\$7:\$[IKL]\$36\)/);
+    assert.match(cellFormula(cell(xml, 'G47')) ?? '', /COUNTIF\(\$A\$7:\$A\$46/);
+    for (const ref of ['I47', 'K47', 'L47']) {
+      assert.match(cellFormula(cell(xml, ref)) ?? '', /SUM\(\$[IKL]\$7:\$[IKL]\$46\)/);
     }
   } finally { page.close(); }
 });
@@ -380,11 +380,11 @@ test('the roll-up context cells are filled from inputs in the sheet\'s own order
     for (const ref of ['D11', 'D12', 'D13', 'D14', 'D15']) {
       assert.ok(/<f/.test(cell(xml, ref)), `${ref} must stay the template's INDEX formula`);
     }
-    assert.match(cellFormula(cell(xml, 'C6')) ?? '', /Ballpark Estimator'!\$I\$37/);
+    assert.match(cellFormula(cell(xml, 'C6')) ?? '', /Ballpark Estimator'!\$I\$47/);
   } finally { page.close(); }
 });
 
-// 2 fixture features + 31 clones = 33, three more than the 30 wired rows.
+// 2 fixture features + 41 clones = 43, three more than the 40 wired rows.
 // The clones score 1/2/3/4/5, five distinct values, so B-F can only line up
 // under the right headers one way — the booking fixture's 3,3,2,3,3 would
 // survive a B/C or E/F swap in SCORE_KEYS.
@@ -395,7 +395,7 @@ const SCORE_ORDER = ['tech', 'size', 'deps', 'unc', 'risk'];
 
 const overflowInputs = () => variantInputs('overflow', (inputs) => {
   const base = inputs.features[0];
-  inputs.features.push(...Array.from({ length: 31 }, (_, i) => {
+  inputs.features.push(...Array.from({ length: 41 }, (_, i) => {
     const f = { ...structuredClone(base), id: `extra${i}`, name: `Extra feature ${i}` };
     f.tasks = base.tasks.map((t, j) => ({ ...structuredClone(t), id: `extra${i}-t${j}` }));
     SCORE_ORDER.forEach((key, n) => { f.scores[key] = { ...f.scores[key], n: n + 1, anchor: GUIDE[key][n] }; });
@@ -413,15 +413,15 @@ test('each score lands in its own column: five distinct values, one ordering', s
 });
 
 // Patching the template in place means the Ballpark tab can hold only the
-// rows the template wired: 7-36. Anything past that must be loud, because a
+// rows the template wired: 7-46. Anything past that must be loud, because a
 // silently truncated FEATURE SUBTOTAL is a wrong price on a client's desk.
-test('features past the template\'s 30 scored rows are called out in the sheet', skip, async () => {
+test('features past the template\'s 40 scored rows are called out in the sheet', skip, async () => {
   const page = await openPage(buildPage(overflowInputs()));
   try {
     const files = await exportedFiles(page);
     const xml = ballpark(files);
-    assert.ok(inlineText(cell(xml, 'A36')), 'the last wired slot must be used');
-    const note = inlineText(cell(xml, 'A38')) ?? '';
+    assert.ok(inlineText(cell(xml, 'A46')), 'the last wired slot must be used');
+    const note = inlineText(cell(xml, 'A48')) ?? '';
     assert.match(note, /3 more features/);
     assert.match(note, /not in the subtotal/i);
     assert.match(note, /Email reminders/); // the M2 feature sorts last, so it is dropped

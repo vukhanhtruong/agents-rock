@@ -1,0 +1,61 @@
+{
+  "title": "Where the booking system runs",
+  "desc": "Customers book from their phone. The booking system runs in the cloud and keeps every booking in one place; reminders go out by email.",
+  "icons": "neutral",
+  "groups": [
+    {
+      "id": "cloud",
+      "kind": "cloud",
+      "label": "Hosted online: your own account"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "customer",
+      "icon": "smartphone",
+      "family": "user",
+      "label": "Your customers",
+      "sub": "any phone"
+    },
+    {
+      "id": "booking",
+      "icon": "calendar-check",
+      "family": "compute",
+      "label": "Booking system",
+      "sub": "one place for every slot",
+      "in": "cloud"
+    },
+    {
+      "id": "store",
+      "icon": "database",
+      "family": "db",
+      "label": "Bookings",
+      "sub": "saved every night",
+      "in": "cloud"
+    },
+    {
+      "id": "mail",
+      "icon": "mail",
+      "family": "msg",
+      "label": "Reminders",
+      "sub": "by email"
+    }
+  ],
+  "edges": [
+    {
+      "from": "customer",
+      "to": "booking",
+      "label": "books"
+    },
+    {
+      "from": "booking",
+      "to": "store"
+    },
+    {
+      "from": "booking",
+      "to": "mail",
+      "style": "dashed"
+    }
+  ],
+  "arrange": "row"
+}

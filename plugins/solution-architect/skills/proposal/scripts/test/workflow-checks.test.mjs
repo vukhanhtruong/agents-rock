@@ -15,10 +15,9 @@ test('the sin-kowa-mini lead and its sentences pass', () => {
   assert.deepEqual(proposalFindings(staged).findings, []);
 });
 
-test('W1: client, title, firm, scope intro, ISO date and tech level are required', () => {
+test('W1: client, title, scope intro, ISO date and tech level are required', () => {
   const out = check((i) => { delete i.firm; i.scopeIntro = ' '; i.date = '7 Oct 2026'; i.techLevel = 'expert'; });
   assert.deepEqual(out, [
-    'proposal-inputs.json: missing "firm"',
     'proposal-inputs.json: missing "scopeIntro"',
     'proposal-inputs.json: "date" must be an ISO date (YYYY-MM-DD)',
     'proposal-inputs.json: "techLevel" must be non-tech | low-tech | technical',
@@ -95,4 +94,10 @@ test('W6: a stale estimate, a missing BA package or bad inputs JSON stop before 
   const { findings } = proposalFindings(bad);
   assert.equal(findings.length, 1);
   assert.match(findings[0], /^proposal-inputs\.json: /);
+});
+
+test('W5: no validity wording, next steps or about-us text in a sentence', () => {
+  const out = check((i) => { i.scopeIntro = 'This proposal is valid until 1 December 2026.'; i.systems['SYS-002'] = 'Next steps: sign and return.'; });
+  assert.ok(out.some((f) => /scopeIntro: validity wording/.test(f)), out.join('\n'));
+  assert.ok(out.some((f) => /systems.SYS-002: no next steps/.test(f)), out.join('\n'));
 });

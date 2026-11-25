@@ -91,3 +91,13 @@ test('no priced features returns zeros, never NaN or Infinity', () => {
   assert.equal(p.p50, 0);
   assert.equal(p.impliedAccuracy, 0);
 });
+
+test('restated overhead lines replace only those lines, and the rest keep their defaults', () => {
+  const base = projectPrice({ features: SAMPLE, levels: LEVELS });
+  const p = projectPrice({ features: SAMPLE, levels: LEVELS, overheads: { discovery: 0.1, qa: 0.25 } });
+  close(p.overheads.lines.discovery, 0.1);
+  close(p.overheads.lines.qa, 0.25);
+  close(p.overheads.lines.foundation, base.overheads.lines.foundation);
+  close(p.overheads.totalPct, base.overheads.totalPct + 0.04 + 0.17);
+  assert.ok(p.p50 > base.p50);
+});

@@ -5,8 +5,11 @@ copies the format of the proposal sent to Sin Kowa: Scope, one section per
 system (its workflow diagrams and a Feature | What it does table),
 Milestones, Assumptions & exclusions, Cost estimate. Every fact on it comes
 from data; you write only the sentences, in `proposal-inputs.json`. There
-is no proposal.md, and nobody edits one: the human reads the page, asks for
-changes in chat, and downloads the DOCX or PDF to send.
+is no proposal.md, and nobody edits one: the human reads the built page, asks
+for changes in chat, and downloads the Word or PDF file to send. The page is
+built by the same pipeline as a classic proposal: CES cover, colours and
+fonts, flows in the CES light theme, a download bar, the PDF printed from the
+Word file (`references/build.md`).
 
 ## 1. Where each part comes from
 
@@ -14,11 +17,11 @@ changes in chat, and downloads the DOCX or PDF to send.
 | --- | --- |
 | Systems, workflows, features and what each does, scope.out | `requirements.json` (the BA package the estimate names) |
 | Milestone contents, assumptions, exclusions, price | `estimation.json` |
-| Title, byline, scope intro, one optional sentence per system, milestone client names and what each demonstrates | `proposal-inputs.json` (you) |
+| Title, cover line, date, scope intro, one optional sentence per system, milestone client names and what each demonstrates | `proposal-inputs.json` (you) |
 
-Prices are USD. The team changes the currency, and adds an About-us or
-next-steps section if they want one, in the copy they send — never in a
-skill file.
+Prices are USD. The page never carries a next-steps or about-us part, or a
+quote validity date: validity is agreed in the meeting or by email. The six
+mandatory parts of a classic proposal do not apply to this mode.
 
 ## 2. Flow
 
@@ -28,25 +31,29 @@ skill file.
    validation; a finding there → stop and name the estimate skill.
 2. **Interview, one question at a time, only what is unknown.** Client name;
    tech level (non-tech | low-tech | technical, as classic
-   `references/interview.md` §1); the firm name (`firm` from the profile,
-   classic §3 lookup — ask only the name if there is no profile). Then show
+   `references/interview.md` §1); then the pricing question (classic §3):
+   this page quotes the estimate's range and single number, so a PM price
+   file or a by-feature table means a classic proposal instead. Then show
    the milestones (`computed.features[].milestone`, with the features each
    finishes) and propose a client name and one "what it demonstrates" line
    for each; the user corrects them.
 3. **Write `proposal-inputs.json`** beside `estimation.json` (§3).
 4. **Validate:** `node scripts/validate.mjs --estimation <dir>/estimation.json
    --inputs <dir>/proposal-inputs.json` — fix findings, re-run until clean.
-5. **Render:** `node scripts/render.mjs --estimation <dir>/estimation.json
-   --inputs <dir>/proposal-inputs.json --mermaid-bundle <path> --out <dir>/dist`
-   — the same mermaid bundle as classic step 8. It re-runs validation and
-   writes nothing on a finding.
-6. **Fresh-eyes review** of `dist/proposal.html` (`references/review.md`,
-   Workflow mode); fix in `proposal-inputs.json`, steps 4–5 again.
-7. **Serve and hand over.** `node ../analyze-requirements/scripts/serve.mjs <dir>`.
-   Tell the user: the URL; that the page has Download PDF and Download DOCX
-   buttons; that prices are USD and currency, About-us and next steps are
-   theirs to change in the sent copy. Changes → edit `proposal-inputs.json`
-   (or, for a fact, the BA package or estimate) → steps 4–7 again.
+5. **Draft:** `node scripts/render.mjs --estimation <dir>/estimation.json
+   --inputs <dir>/proposal-inputs.json --out <dir>/dist --draft` writes
+   `dist/proposal-draft.html`. It re-runs validation and writes nothing on a
+   finding.
+6. **Fresh-eyes review** of the draft (`references/review.md`, Workflow
+   mode); fix in `proposal-inputs.json`, steps 4–5 again.
+7. **Human review** of the served draft
+   (`node ../analyze-requirements/scripts/serve.mjs <dir>`); changes → edit
+   `proposal-inputs.json` (or, for a fact, the BA package or estimate) →
+   steps 4–7 again.
+8. **Final:** the same command without `--draft` (add `--workbook <xlsx>`
+   when the lead has an estimate workbook, for the Excel button) writes
+   proposal.html, proposal.docx and proposal.pdf. Delete the draft; report
+   the URL and that prices are USD.
 
 ## 3. `proposal-inputs.json`
 
@@ -54,7 +61,7 @@ skill file.
 {
   "client": "Sin Kowa",
   "title": "Sin Kowa Digital Transformation",
-  "firm": "Code Engine Studio",
+  "subtitle": "Systems & Workflows proposal",
   "date": "2026-10-07",
   "techLevel": "non-tech",
   "jargonAllow": [],
@@ -66,8 +73,8 @@ skill file.
 }
 ```
 
-- `title` becomes "<title> — Systems & Workflows Proposal"; `date` is today
-  (ISO) and shows as "Oct 7, 2026 · <firm>".
+- `title` is the cover title; `subtitle` (optional) the line under it,
+  "Systems & Workflows proposal" by default; `date` is today (ISO).
 - `systems` is optional, keyed by the BA system id; the sentence follows the
   system's own purpose line.
 - `milestones` needs an entry for every milestone the estimate uses, keyed
@@ -84,5 +91,6 @@ The title counts as a sentence: it is the page heading.
   milestone name (`M1 - Walking skeleton`): name the thing in words.
 - `non-tech`: no word from the jargon list (`scripts/lib/jargon.mjs`) unless
   listed in `jargonAllow` because the client uses it.
+- No validity wording, next steps or about-us text.
 - No timeline, rate, team or score: the estimate produces none for the
   client (the fresh-eyes review catches what no script can).

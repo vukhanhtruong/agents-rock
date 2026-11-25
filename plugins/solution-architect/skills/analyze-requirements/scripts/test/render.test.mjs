@@ -4,6 +4,10 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, mkdtempSync, writeFileSync, cpSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// The skill's own folder, so the scripts run from any working directory.
+const SKILL = fileURLToPath(new URL('../../', import.meta.url));
 
 const fixtures = new URL('./fixtures/docs-pass/', import.meta.url).pathname;
 
@@ -21,13 +25,13 @@ test('render.mjs produces a self-contained index.html', () => {
   const out = mkdtempSync(join(tmpdir(), 'analyze-requirements-render-'));
   const stub = (name, content) => { const p = join(out, name); writeFileSync(p, content); return p; };
   execFileSync('node', [
-    'plugins/solution-architect/skills/analyze-requirements/scripts/render.mjs',
+    `${SKILL}scripts/render.mjs`,
     '--root', fixtures, '--arch', `${fixtures}ARCHITECTURE.md`,
     '--docs', `${fixtures}docs/adr/0001-sample.md`,
     '--out', out,
     '--likec4-bundle', stub('l.js', LIKEC4_STUB),
     '--mermaid-bundle', stub('m.js', '/*mermaid*/'),
-    '--theme', 'plugins/solution-architect/skills/analyze-requirements/assets/mermaid-theme.json',
+    '--theme', `${SKILL}assets/mermaid-theme.json`,
   ]);
   const html = readFileSync(join(out, 'index.html'), 'utf8');
   assert.match(html, /<h2 id="core-components">/);
@@ -73,13 +77,13 @@ test('root-level companions head the Architecture section, not "."', () => {
   const out = mkdtempSync(join(tmpdir(), 'analyze-requirements-render-'));
   const stub = (name, content) => { const p = join(out, name); writeFileSync(p, content); return p; };
   execFileSync('node', [
-    'plugins/solution-architect/skills/analyze-requirements/scripts/render.mjs',
+    `${SKILL}scripts/render.mjs`,
     '--root', fixtures, '--arch', `${fixtures}ARCHITECTURE.md`,
     '--docs', `${fixtures}threat-model.md`, `${fixtures}docs/adr/0001-sample.md`,
     '--out', out,
     '--likec4-bundle', stub('l.js', LIKEC4_STUB),
     '--mermaid-bundle', stub('m.js', '/*mermaid*/'),
-    '--theme', 'plugins/solution-architect/skills/analyze-requirements/assets/mermaid-theme.json',
+    '--theme', `${SKILL}assets/mermaid-theme.json`,
   ]);
   const html = readFileSync(join(out, 'index.html'), 'utf8');
   // Absolute --docs took the set directory's own name; relative --docs took ".".
@@ -119,13 +123,13 @@ test('the estimation companion links a sibling estimate.html', () => {
   const out = mkdtempSync(join(tmpdir(), 'analyze-requirements-render-'));
   const stub = (name, content) => { const p = join(out, name); writeFileSync(p, content); return p; };
   execFileSync('node', [
-    'plugins/solution-architect/skills/analyze-requirements/scripts/render.mjs',
+    `${SKILL}scripts/render.mjs`,
     '--root', fixtures, '--arch', `${fixtures}ARCHITECTURE.md`,
     '--docs', `${fixtures}docs/estimation.md`,
     '--out', out,
     '--likec4-bundle', stub('l.js', LIKEC4_STUB),
     '--mermaid-bundle', stub('m.js', '/*mermaid*/'),
-    '--theme', 'plugins/solution-architect/skills/analyze-requirements/assets/mermaid-theme.json',
+    '--theme', `${SKILL}assets/mermaid-theme.json`,
   ]);
   const html = readFileSync(join(out, 'index.html'), 'utf8');
   assert.match(html, /class="page"[^>]*data-kind="estimation"/);
@@ -134,11 +138,11 @@ test('the estimation companion links a sibling estimate.html', () => {
 
 test('render.mjs fails loudly on a missing bundle', () => {
   assert.throws(() => execFileSync('node', [
-    'plugins/solution-architect/skills/analyze-requirements/scripts/render.mjs',
+    `${SKILL}scripts/render.mjs`,
     '--root', fixtures, '--arch', `${fixtures}ARCHITECTURE.md`,
     '--out', mkdtempSync(join(tmpdir(), 'analyze-requirements-render-')),
     '--likec4-bundle', '/nope/l.js', '--mermaid-bundle', '/nope/m.js',
-    '--theme', 'plugins/solution-architect/skills/analyze-requirements/assets/mermaid-theme.json',
+    '--theme', `${SKILL}assets/mermaid-theme.json`,
   ]));
 });
 
@@ -146,12 +150,12 @@ test('render.mjs throws loudly if a bundle contains a literal </script>', () => 
   const out = mkdtempSync(join(tmpdir(), 'analyze-requirements-render-'));
   const stub = (name, content) => { const p = join(out, name); writeFileSync(p, content); return p; };
   assert.throws(() => execFileSync('node', [
-    'plugins/solution-architect/skills/analyze-requirements/scripts/render.mjs',
+    `${SKILL}scripts/render.mjs`,
     '--root', fixtures, '--arch', `${fixtures}ARCHITECTURE.md`,
     '--out', out,
     '--likec4-bundle', stub('l.js', LIKEC4_STUB + 'var s = "</script>";'),
     '--mermaid-bundle', stub('m.js', '/*mermaid*/'),
-    '--theme', 'plugins/solution-architect/skills/analyze-requirements/assets/mermaid-theme.json',
+    '--theme', `${SKILL}assets/mermaid-theme.json`,
   ]));
 });
 
@@ -161,12 +165,12 @@ test('render.mjs refuses a likec4 bundle with no palette', () => {
   const out = mkdtempSync(join(tmpdir(), 'analyze-requirements-render-'));
   const stub = (name, content) => { const p = join(out, name); writeFileSync(p, content); return p; };
   assert.throws(() => execFileSync('node', [
-    'plugins/solution-architect/skills/analyze-requirements/scripts/render.mjs',
+    `${SKILL}scripts/render.mjs`,
     '--root', fixtures, '--arch', `${fixtures}ARCHITECTURE.md`,
     '--out', out,
     '--likec4-bundle', stub('l.js', '/*likec4*/;shape:`rectangle`,color:`primary`'),
     '--mermaid-bundle', stub('m.js', '/*mermaid*/'),
-    '--theme', 'plugins/solution-architect/skills/analyze-requirements/assets/mermaid-theme.json',
+    '--theme', `${SKILL}assets/mermaid-theme.json`,
   ]), /palette|likec4\.config\.json/i);
 });
 
@@ -180,11 +184,11 @@ test('a citation to an interview answer jumps to that answer, not the spine head
   const out = mkdtempSync(join(tmpdir(), 'render-anchor-out-'));
   const stub = (name, content) => { const p = join(out, name); writeFileSync(p, content); return p; };
   execFileSync('node', [
-    'plugins/solution-architect/skills/analyze-requirements/scripts/render.mjs',
+    `${SKILL}scripts/render.mjs`,
     '--root', root, '--arch', arch, '--docs', log, '--out', out,
     '--likec4-bundle', stub('l.js', LIKEC4_STUB),
     '--mermaid-bundle', stub('m.js', '/*mermaid*/'),
-    '--theme', 'plugins/solution-architect/skills/analyze-requirements/assets/mermaid-theme.json',
+    '--theme', `${SKILL}assets/mermaid-theme.json`,
   ]);
   const html = readFileSync(join(out, 'index.html'), 'utf8');
   assert.match(html, /<h3 id="q3">Q3<\/h3>/);
@@ -202,12 +206,12 @@ test('two documents with the same file name get different id prefixes', () => {
   const out = mkdtempSync(join(tmpdir(), 'render-prefix-out-'));
   const stub = (name, content) => { const p = join(out, name); writeFileSync(p, content); return p; };
   execFileSync('node', [
-    'plugins/solution-architect/skills/analyze-requirements/scripts/render.mjs',
+    `${SKILL}scripts/render.mjs`,
     '--root', root, '--arch', join(root, 'ARCHITECTURE.md'),
     '--docs', join(root, 'a', 'notes.md'), join(root, 'b', 'notes.md'), '--out', out,
     '--likec4-bundle', stub('l.js', LIKEC4_STUB),
     '--mermaid-bundle', stub('m.js', '/*mermaid*/'),
-    '--theme', 'plugins/solution-architect/skills/analyze-requirements/assets/mermaid-theme.json',
+    '--theme', `${SKILL}assets/mermaid-theme.json`,
   ]);
   const html = readFileSync(join(out, 'index.html'), 'utf8');
   assert.match(html, /<h2 id="notes__context">/);
@@ -225,12 +229,12 @@ test('a file named like a deduped slug still gets its own id prefix', () => {
   const out = mkdtempSync(join(tmpdir(), 'render-prefix-out-'));
   const stub = (name, content) => { const p = join(out, name); writeFileSync(p, content); return p; };
   execFileSync('node', [
-    'plugins/solution-architect/skills/analyze-requirements/scripts/render.mjs',
+    `${SKILL}scripts/render.mjs`,
     '--root', root, '--arch', join(root, 'ARCHITECTURE.md'),
     '--docs', ...names.map((n) => join(root, n)), '--out', out,
     '--likec4-bundle', stub('l.js', LIKEC4_STUB),
     '--mermaid-bundle', stub('m.js', '/*mermaid*/'),
-    '--theme', 'plugins/solution-architect/skills/analyze-requirements/assets/mermaid-theme.json',
+    '--theme', `${SKILL}assets/mermaid-theme.json`,
   ]);
   const html = readFileSync(join(out, 'index.html'), 'utf8');
   const prefixes = new Set([...html.matchAll(/<h2 id="([^"]*)__context">/g)].map((m) => m[1]));

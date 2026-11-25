@@ -39,6 +39,7 @@ test('validate exits 0 on a clean pair and 1 when estimation.json is stale', () 
   execFileSync('node', [script('compute'), '--inputs', join(dir, 'estimation-inputs.json'), '--out', join(dir, 'estimation.json')]);
   const ok = spawnSync('node', [script('validate'), '--inputs', join(dir, 'estimation-inputs.json'), '--json', join(dir, 'estimation.json')]);
   assert.equal(ok.status, 0, String(ok.stderr));
+  assert.match(String(ok.stderr), /^warning: 8 tasks have no source/m); // warns, still exits 0
   const est = JSON.parse(readFileSync(join(dir, 'estimation.json'), 'utf8'));
   est.computed.features['FEAT-001'].point += 1;
   writeFileSync(join(dir, 'estimation.json'), JSON.stringify(est));

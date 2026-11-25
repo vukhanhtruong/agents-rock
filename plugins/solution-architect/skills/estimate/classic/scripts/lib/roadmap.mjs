@@ -23,9 +23,13 @@ function milestonesFrom(features, taskHours) {
 export function roadmapFor({ features, taskHours }) {
   const milestones = milestonesFrom(features, taskHours);
   if (!milestones) return undefined;
-  return roadmapBands({ milestones }).map((band, i) => ({
-    milestone: band.name,
-    features: milestones[i].features,
-    share: round2(band.share),
-  }));
+  const bands = roadmapBands({ milestones });
+  // Rounding each share alone can sum to 101%; like the proposal's milestone
+  // dollars, the last milestone takes the remainder so the shares add to 1.
+  let rest = 1;
+  return bands.map((band, i) => {
+    const share = i < bands.length - 1 ? round2(band.share) : round2(rest);
+    rest -= share;
+    return { milestone: band.name, features: milestones[i].features, share };
+  });
 }

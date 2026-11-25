@@ -4,9 +4,11 @@
 // pins the output to the committed asset). Usage: node build-template.mjs [--out <file>]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { EFFORT_REPS, EFFORT_CSS } from './template/effort.mjs';
+import { LAVISH_REPS } from './template/lavish.mjs';
 
 const at = (rel) => fileURLToPath(new URL(rel, import.meta.url));
-const M = at('../../../../../../docs/mockups/estimate-workflow-mode/');
+const M = at('../../../../../docs/mockups/estimate-workflow-mode/');
 const outFlag = process.argv.indexOf('--out');
 const OUT = outFlag > 0 ? process.argv[outFlag + 1] : at('../assets/score-review.html');
 const base = readFileSync(`${M}score-review.base.html`, 'utf8');
@@ -68,6 +70,11 @@ rep(/document\.addEventListener\('click', \(e\) => \{\n  const b = e\.target\.cl
 rep("  const count = { edits: CAPS.filter((c) => isChanged(c.id)).length,", "  repaintNav();\n}\nfunction repaintNav() {\n  const count = { edits: CAPS.filter((c) => isChanged(c.id)).length,");
 rep('diagrams need a connection in this mockup', 'diagrams need a connection');
 
+// ---- Effort side: tasks and hours per feature, plus the hover polish ----
+for (const [from, to] of EFFORT_REPS) rep(from, () => to);
+// ---- Review & send under Lavish: queue the feedback to the agent ----
+for (const [from, to] of LAVISH_REPS) rep(from, () => to);
+
 const head = base.slice(0, base.indexOf('</style>')).replace('<title>Sin Kowa — score review</title>', '<title><!-- slot:TITLE --> — score review</title>');
-writeFileSync(OUT, `${head}${css}${readFileSync(`${M}reading.css`, 'utf8')}${readFileSync(at('./template/also-builds.css'), 'utf8')}${readFileSync(at('./template/link-picker.css'), 'utf8')}</style>\n</head>\n<body>\n${body}`);
+writeFileSync(OUT, `${head}${css}${readFileSync(`${M}reading.css`, 'utf8')}${readFileSync(at('./template/also-builds.css'), 'utf8')}${readFileSync(at('./template/link-picker.css'), 'utf8')}${EFFORT_CSS}</style>\n</head>\n<body>\n${body}`);
 console.log(OUT);

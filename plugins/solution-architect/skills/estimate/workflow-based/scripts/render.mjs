@@ -1,13 +1,13 @@
-// Workflow-mode pages: estimate.html (Workflow-based) and
-// estimate-components.html (Component-based), both internal, written into the
-// lead's dist/ beside the architecture viewer. Validation runs first: an
+// The workflow-mode estimate page, estimate.html: internal, written into the
+// lead's dist/ beside the architecture viewer, with each feature's tasks and
+// the workbook download. Validation runs first: an
 // unvalidated estimate never renders (spec 3 W13).
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadPair } from './lib/requirements.mjs';
 import { pairFindings } from './lib/pair-findings.mjs';
-import { workflowHtml, componentsHtml } from './lib/page-html.mjs';
-import { loadGuide } from '../../shared/lib/scoring.mjs';
+import { citeWarnings } from './lib/cites.mjs';
+import { workflowHtml } from './lib/page-html.mjs';
 import { withZip } from '../../shared/lib/inline.mjs';
 
 const asset = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
@@ -28,15 +28,13 @@ if (!args.inputs || !args.json || !args.out) {
 const { inputs, req } = loadPair(args.inputs);
 const findings = pairFindings(inputs, req, args.json);
 if (findings.length) { console.error(findings.join('\n')); process.exit(1); }
+for (const w of citeWarnings(inputs)) console.error(`warning: ${w}`);
 const est = JSON.parse(readFileSync(args.json, 'utf8'));
 const assets = {
-  template: asset('../assets/estimate-components.html'), guide: loadGuide(),
-  mathSrc: asset('../../shared/lib/pricing.mjs'), xlsxSrc: withZip(asset('../../shared/assets/xlsx-export.js')),
+  template: asset('../assets/estimate-template.html'), xlsxSrc: withZip(asset('../../shared/assets/xlsx-export.js')),
   xlsxTemplate: readFileSync(new URL('../assets/estimator-system.xlsx', import.meta.url)).toString('base64'),
 };
 mkdirSync(args.out, { recursive: true });
-writeFileSync(join(args.out, 'estimate.html'), workflowHtml({ est, req, template: asset('../assets/estimate-template.html') }));
-writeFileSync(join(args.out, 'estimate-components.html'), componentsHtml({ est, req, assets }));
+writeFileSync(join(args.out, 'estimate.html'), workflowHtml({ est, req, assets }));
 if (!existsSync(join(args.out, 'index.html'))) console.log('Architecture viewer not found in dist/ — C2/C3 links will not open until it is rendered.');
 console.log(join(args.out, 'estimate.html'));
-console.log(join(args.out, 'estimate-components.html'));

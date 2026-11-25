@@ -19,7 +19,7 @@ function buildPage(mutate) {
   if (mutate) mutate(inputs);
   writeFileSync(join(dir, 'estimation-inputs.json'), JSON.stringify(inputs));
   copyFileSync(fx('requirements.json'), join(dir, 'requirements.json'));
-  execFileSync('node', [script, '--write', join(dir, 'estimation-inputs.json'), '--out', join(dir, 'review.html')]);
+  execFileSync('node', [script, '--write', join(dir, 'estimation-inputs.json'), '--out', join(dir, 'review.html'), '--no-open']);
   return pathToFileURL(join(dir, 'review.html')).href;
 }
 
@@ -27,6 +27,11 @@ const settle = () => new Promise((r) => setTimeout(r, 1500));
 // The lock lives in the Review & send dialog: opening it sets Copy feedback's state.
 const sendLocked = (page) => page.eval(`(() => { document.getElementById('preview').click(); const d = document.getElementById('copy').disabled; document.getElementById('dlg').close(); return d; })()`);
 const count = (page) => page.eval(`[...document.querySelectorAll('[id^="c-FEAT"]:not(.hide)')].length`);
+// Polls the card count until it reaches `want` (or 5 s pass), so a slow machine does not fail a fixed sleep.
+const countReaches = async (page, want) => {
+  for (let i = 0; i < 50 && (await count(page)) !== want; i += 1) await new Promise((r) => setTimeout(r, 100));
+  return count(page);
+};
 
 test('renders five cards, no console errors, send unlocked', { skip }, async () => {
   const page = await openPage(buildPage());
@@ -57,12 +62,10 @@ test('opening a system switches the cards to that system', { skip }, async () =>
   try {
     await settle();
     await page.eval(`document.querySelectorAll('details.capsys > summary')[1].click()`);
-    await new Promise((r) => setTimeout(r, 400));
-    assert.equal(await count(page), 3); // SYS-002: FEAT-003, FEAT-004, FEAT-005
+    assert.equal(await countReaches(page, 3), 3); // SYS-002: FEAT-003, FEAT-004, FEAT-005
     assert.equal(await page.eval(`document.querySelector('[data-cards="wf"]').getAttribute('aria-pressed')`), 'true');
     await page.eval(`document.querySelectorAll('details.capsys > summary')[1].click()`);
-    await new Promise((r) => setTimeout(r, 400));
-    assert.equal(await count(page), 5);
+    assert.equal(await countReaches(page, 5), 5);
   } finally { await page.close(); }
 });
 
@@ -82,7 +85,7 @@ test('a feature covering every step renders the "every step" chip, no errors', {
   writeFileSync(join(dir, 'requirements.json'), JSON.stringify(req));
   const inputs = JSON.parse(readFileSync(fx('inputs-pass.json'), 'utf8'));
   writeFileSync(join(dir, 'estimation-inputs.json'), JSON.stringify(inputs));
-  execFileSync('node', [script, '--write', join(dir, 'estimation-inputs.json'), '--out', join(dir, 'review.html')]);
+  execFileSync('node', [script, '--write', join(dir, 'estimation-inputs.json'), '--out', join(dir, 'review.html'), '--no-open']);
   const page = await openPage(pathToFileURL(join(dir, 'review.html')).href);
   try {
     await settle();
@@ -117,7 +120,7 @@ test('a system with no workflow renders clean on the score review', { skip }, as
   copyFileSync(fx('requirements.json'), join(dir, 'requirements.json'));
   noFlowsAt(dir);
   writeFileSync(join(dir, 'estimation-inputs.json'), readFileSync(fx('inputs-pass.json'), 'utf8'));
-  execFileSync('node', [script, '--write', join(dir, 'estimation-inputs.json'), '--out', join(dir, 'review.html')]);
+  execFileSync('node', [script, '--write', join(dir, 'estimation-inputs.json'), '--out', join(dir, 'review.html'), '--no-open']);
   const page = await openPage(pathToFileURL(join(dir, 'review.html')).href);
   try {
     await settle();

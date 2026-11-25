@@ -26,23 +26,23 @@ function sheets(file) {
   return { xml: (part) => files.get(part).toString('utf8'), text };
 }
 
-test('Ballpark: SYSTEM / MODULE in A, FEATURE / WORK ITEM in B, A7..A36 are real cells', () => {
+test('Ballpark: SYSTEM / MODULE in A, FEATURE / WORK ITEM in B, A7..A46 are real cells', () => {
   const { xml, text } = sheets(TEMPLATE);
   assert.equal(text(BALLPARK, 'A6'), 'SYSTEM / MODULE');
   assert.equal(text(BALLPARK, 'B6'), 'FEATURE / WORK ITEM');
-  for (let r = 7; r <= 36; r += 1) assert.match(xml(BALLPARK), new RegExp(`<c r="A${r}" s="\\d+"`), `no cell A${r}`);
+  for (let r = 7; r <= 46; r += 1) assert.match(xml(BALLPARK), new RegExp(`<c r="A${r}" s="\\d+"`), `no cell A${r}`);
 });
 
 test('Ballpark: formulas, merges, pane and validation follow the shift', () => {
   const ballpark = sheets(TEMPLATE).xml(BALLPARK);
   assert.match(ballpark, /<c r="H7"[^>]*><f[^>]*>[^<]*SUMPRODUCT\(\$C7:\$G7/);
   assert.match(ballpark, /<pane xSplit="2" ySplit="6" topLeftCell="C7"/);
-  for (const ref of ['A1:N1', 'A2:N2', 'A39:N39']) assert.match(ballpark, new RegExp(`<mergeCell ref="${ref}"/>`));
-  assert.match(ballpark, /<dataValidation [^>]*sqref="C7:G36"/);
+  for (const ref of ['A1:N1', 'A2:N2', 'A49:N49']) assert.match(ballpark, new RegExp(`<mergeCell ref="${ref}"/>`));
+  assert.match(ballpark, /<dataValidation [^>]*sqref="C7:G46"/);
 });
 
 test("Roll-up's subtotal link points at the shifted Ballpark subtotal", () => {
-  assert.match(sheets(TEMPLATE).xml(ROLLUP), /<c r="C6"[^>]*><f[^>]*>(?:'|&apos;)Ballpark Estimator(?:'|&apos;)!\$J\$37</);
+  assert.match(sheets(TEMPLATE).xml(ROLLUP), /<c r="C6"[^>]*><f[^>]*>(?:'|&apos;)Ballpark Estimator(?:'|&apos;)!\$J\$47</);
 });
 
 const canRebuild = spawnSync('/usr/bin/python3', ['-c', 'import uno'], { stdio: 'ignore' }).status === 0

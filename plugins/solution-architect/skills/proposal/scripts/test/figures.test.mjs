@@ -92,3 +92,31 @@ test('derive.mjs CLI writes the figures file and refuses an unpriced estimate', 
   writeFileSync(est, JSON.stringify(unpriced));
   assert.throws(() => execFileSync('node', [cli, '--estimation', est, '--out', out], { stdio: 'pipe' }));
 });
+
+test('figures inlined into one page each keep their own arrowhead and icon ids', async () => {
+  const { scopeIds } = await import('../build/html.mjs');
+  const fig = (head) => `<svg id="root"><style>#root .a{fill:red}</style><defs><marker id="arr" markerWidth="${head}"/><symbol id="i-x"/></defs><path marker-end="url(#arr)"/><use href="#i-x"/></svg>`;
+  const [a, b] = [scopeIds(fig(13), 1), scopeIds(fig(19), 2)];
+  const ids = (s) => [...s.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set([...ids(a), ...ids(b)].filter((i) => i !== 'root')).size, 4);
+  assert.match(b, /<marker id="f2-arr" markerWidth="19"\/>/);
+  assert.match(b, /marker-end="url\(#f2-arr\)"/);
+  assert.match(b, /href="#f2-i-x"/);
+  assert.match(b, /<svg id="root">.*#root \.a/);
+});
+
+// A workflow estimate with feature groups prices each group once; its
+// members split the group's point equally, so the splits still sum exactly.
+test('feature splits: grouped features share their group\'s point equally', () => {
+  const e = estimation();
+  e.computed.features = {
+    'FEAT-001': { name: 'Button', system: 'Widget', group: 'GRP-01' },
+    'FEAT-002': { name: 'Form', system: 'Widget', group: 'GRP-01' },
+    'FEAT-003': { name: 'Delivery', system: 'Delivery', group: 'GRP-02' },
+  };
+  e.computed.groups = { 'GRP-01': { point: 4000, members: ['FEAT-001', 'FEAT-002'] }, 'GRP-02': { point: 2000, members: ['FEAT-003'] } };
+  const f = deriveFigures(e);
+  assert.deepEqual(f.features.map((x) => x.name), ['Button', 'Form', 'Delivery']);
+  assert.equal(f.features[0].cost.low, f.features[1].cost.low);
+  assert.equal(f.features.reduce((n, x) => n + x.cost.low, 0), 43000);
+});

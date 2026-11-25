@@ -4,8 +4,12 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync, readFileSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const CLI = 'plugins/solution-architect/skills/analyze-requirements/scripts/likec4-export.mjs';
+// The skill's own folder, so the scripts run from any working directory.
+const SKILL = fileURLToPath(new URL('../../', import.meta.url));
+
+const CLI = `${SKILL}scripts/likec4-export.mjs`;
 
 // Same stub-npx shape as likec4-gen-cli.test.mjs: the export contract is tested
 // without reaching the network. The stub writes STUB_JSON to whatever follows

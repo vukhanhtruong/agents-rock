@@ -62,3 +62,18 @@ test('req null → only the file finding', () => {
   const { inputs } = load();
   assert.deepEqual(checkWorkflowInputs(inputs, null), ['requirements: file not found']);
 });
+
+// Overhead lines a reviewer restated for one project (estimation-inputs.json `overheadRates`).
+function withRates(rates, source = 'final workbook review') {
+  const { inputs, req } = load();
+  inputs.overheadRates = rates;
+  if (source !== undefined) inputs.overheadSource = source;
+  return checkWorkflowInputs(inputs, req);
+}
+
+test('restated overhead lines are valid when each is a known line, a fraction, and the source is given', () => {
+  assert.deepEqual(withRates({ discovery: 0.1, qa: 0.25 }), []);
+  assert.ok(withRates({ coffee: 0.1 }).some((f) => /overheadRates.coffee: not an overhead line/.test(f)));
+  assert.ok(withRates({ qa: 25 }).some((f) => /overheadRates.qa: must be a fraction/.test(f)));
+  assert.ok(withRates({ qa: 0.25 }, '').some((f) => /needs overheadSource/.test(f)));
+});

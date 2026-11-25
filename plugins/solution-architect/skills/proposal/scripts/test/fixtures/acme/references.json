@@ -1,0 +1,5 @@
+{
+  "brief": { "client": true, "title": "Online booking brief", "publisher": "Acme Corp", "date": "1 October 2026" },
+  "reminders-study": { "status": "verified", "title": "Appointment reminders and missed visits", "publisher": "Example Health Review", "date": "2024", "url": "https://example.org/reminders", "checked": "29 October 2026", "quote": "reminders cut missed appointments by about a third" },
+  "unchecked": { "status": "found", "title": "A blog post nobody opened", "publisher": "Somewhere", "url": "https://example.org/blog" }
+}

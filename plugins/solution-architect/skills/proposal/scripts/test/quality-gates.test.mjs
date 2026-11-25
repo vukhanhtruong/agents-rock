@@ -7,7 +7,7 @@ import {
 
 const base = new URL('../..', import.meta.url).pathname;
 
-for (const file of moduleFiles(base, ['scripts/lib', 'scripts'])) {
+for (const file of moduleFiles(base, ['scripts/lib', 'scripts', 'scripts/build', 'scripts/diagram'])) {
   test(`gates: ${file.replace(base, '')}`, () => {
     assert.deepEqual(violations(readFileSync(file, 'utf8')), []);
   });

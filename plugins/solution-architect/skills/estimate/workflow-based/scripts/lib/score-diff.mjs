@@ -39,6 +39,11 @@ function unreasoned(inputs, feedback, diff) {
     .map((c) => ({ ...c, oldCite: inputs.features.find((f) => f.id === c.id).scores[c.field].cite }));
 }
 
+// Tech, Size and Uncertainty speak to the amount of work; when one moves, the
+// feature's tasks get another look. Deps and Risk leave the work as it was.
+const WORK_FACTORS = ['tech', 'size', 'unc'];
+const tasksToReview = (diff) => [...new Set(diff.filter((c) => WORK_FACTORS.includes(c.field)).map((c) => c.id))];
+
 export function readFeedback({ inputs, feedback, guide }) {
   const known = new Set(inputs.features.map((f) => f.id));
   // The page sends scoreNote '' when the engineer wrote no note: unchanged, not erased.
@@ -48,7 +53,7 @@ export function readFeedback({ inputs, feedback, guide }) {
   const diff = diffScores(inputs, fb);
   const links = diffLinks(inputs, fb);
   return {
-    diff, needsReason: unreasoned(inputs, fb, diff), features: applyDiff({ draft: inputs, diff, guide }),
+    diff, needsReason: unreasoned(inputs, fb, diff), tasksToReview: tasksToReview(diff), features: applyDiff({ draft: inputs, diff, guide }),
     links, components: applyLinks(inputs, links), asks: fb.addComponent ?? [],
   };
 }

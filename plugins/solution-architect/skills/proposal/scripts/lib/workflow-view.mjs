@@ -61,7 +61,7 @@ function milestonesView(est, inputs) {
 function costView(est) {
   const { price } = est.computed;
   return {
-    lead: `The estimate scores the work behind all ${est.inputs.features.length} features above and rolls it up into a project range, including design, testing, project management and contingency.`,
+    lead: `The price covers the work behind all ${est.inputs.features.length} features above, including design, testing, project management and contingency.`,
     range: `${formatMoney(price.presentLow)} – ${formatMoney(price.presentHigh)}`, rangeNote: 'expected cost to worst realistic case, USD',
     single: formatMoney(price.singleNumber), singleNote: 'confident figure: 80% chance the project comes in at or under',
   };
@@ -69,12 +69,12 @@ function costView(est) {
 
 export function proposalView({ est, req, inputs }) {
   return {
-    client: inputs.client, title: `${inputs.title} — Systems & Workflows Proposal`, byline: `${longDate(inputs.date)} · ${inputs.firm}`,
+    client: inputs.client, title: `${inputs.title} — Systems & Workflows Proposal`, byline: `${longDate(inputs.date)} · ${inputs.firm ?? 'Code Engine Studio'}`,
     file: `${slug(inputs.client)}-proposal.docx`,
     scope: scopeView({ req, inputs }),
     systems: req.systems.map((s, i) => systemView(s, i, { req, inputs })),
     milestones: milestonesView(est, inputs),
-    register: { lead: 'These carry over from the estimate, so the price and the scope never drift apart.', ...registerView(est, req) },
+    register: { lead: 'The price rests on these assumptions and leaves out these items.', ...registerView(est, req) },
     cost: costView(est),
   };
 }

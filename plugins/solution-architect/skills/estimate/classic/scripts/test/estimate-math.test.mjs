@@ -42,3 +42,14 @@ test('scoreSummary uses the weighted score, not the raw sum', async () => {
   close(got.scoreTotal, 13);
   assert.equal(got.tier, 'M');
 });
+
+test('roadmapFor rounds shares so they sum to exactly 1', async () => {
+  const { roadmapFor } = await import('../lib/roadmap.mjs');
+  const feature = (id, milestone) => ({ id, milestone, tasks: [{ id }] });
+  const roadmap = roadmapFor({
+    features: [feature('a', 'M1'), feature('b', 'M2'), feature('c', 'M3')],
+    taskHours: { a: 307, b: 386, c: 307 },
+  });
+  // raw 0.307 / 0.386 / 0.307 round to 0.31 / 0.39 / 0.31 = 1.01 on their own
+  assert.deepEqual(roadmap.map((b) => b.share), [0.31, 0.39, 0.3]);
+});
