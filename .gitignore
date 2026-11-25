@@ -5,7 +5,7 @@ plugins/**/.claude-plugin/*.*
 node_modules/
 __pycache__/
 dist/
-build/
+/build/
 !plugins/presales/skills/new-lead/scripts/test/fixtures/root/acme-crm/dist/
 !plugins/presales/skills/new-lead/scripts/test/fixtures/root/acme-crm/dist/**
 
