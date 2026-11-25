@@ -73,6 +73,24 @@ updates will no longer propagate.
 | `-f`, `--force` | Overwrite or remove collisions |
 | `-h`, `--help` | Full flag list |
 
+#### Updating
+
+A skill folder that already exists is kept as it is. Re-run the install with
+`-f` to replace it with the new version:
+
+```
+npx @v11g/agents-rock -p <plugin> -a claude --project -f
+```
+
+#### `solution-architect` is now `presales`
+
+The plugin was renamed in 3.3.0; its skills keep their names. To move over:
+
+- npx: `npx @v11g/agents-rock -p presales -a claude --project -f` replaces
+  the old skill folders in place. `-p solution-architect` no longer exists.
+- Marketplace: `/plugin uninstall solution-architect@agents-rock`, then
+  `/plugin install presales@agents-rock`.
+
 Flags let the installer run unattended. Without a terminal it never guesses:
 missing `--plugin`, `--agent`, or a scope flag is an error naming the flag,
 rather than a hang.
@@ -82,7 +100,7 @@ rather than a hang.
 | Plugin               | Description                                                                                                                                                                                   | Version |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | `business-analyst`   | Business-analysis toolkit: interview-driven requirements discovery that turns raw client input into a validated, traceable requirements package ready for solution architecture, plus a drafter that turns raw emails and call transcripts into an editable workflow-based scope document. | 0.5.0   |
-| `presales` | Solution-architecture toolkit: interview-driven architecture documentation with interactive diagrams and provenance-tagged facts, AI-aware project estimation, and client-ready proposals.    | 3.2.2   |
+| `presales`           | Pre-sales toolkit: interview-driven architecture documentation with interactive diagrams and provenance-tagged facts, AI-aware project estimation with a Lavish score review, and CES-branded client proposals. | 3.2.2   |
 | `lmk`                | Terminal-native visual explainer: explains the current topic with cheap diagrams (flowcharts, sequences, timelines, tables) rendered directly in the terminal via a bundled Mermaid renderer. | 0.1.0   |
 | `reasoning`          | Reasoning toolkit: classify a problem, pick a fitting framework, and work it to a testable next step — with evidence and assumptions kept apart.                                              | 0.5.0   |
 
@@ -103,8 +121,8 @@ for automatically by the agent when the task fits.
 - **[business-analyst](./plugins/business-analyst/skills/business-analyst/SKILL.md)** (`business-analyst`) — Interview-driven requirements discovery: turns raw client input (emails, notes, transcripts) into a validated requirements package (requirements.md + requirements.json) with labeled facts, open questions, and a readiness gate; triggers on asks to analyze client requirements, run discovery, or clarify a vague request. `new-lead` offers it as optional step 0 when installed.
 - **[draft-scope](./plugins/business-analyst/skills/draft-scope/SKILL.md)** (`business-analyst`) — Drafts a workflow-based scope document (problems, systems, step lines, features, assumptions, client questions) from raw emails and call transcripts as an editable DOCX; every line cites its source. The PO edits it, then uses it with business-analyst.
 - **[analyze-requirements](./plugins/presales/skills/analyze-requirements/SKILL.md)** (`presales`) — Interview-driven architecture documentation with interactive diagrams and provenance-tagged facts; triggers on asks for architecture docs, C4 diagrams, ADRs, or a threat model.
-- **[estimate](./plugins/presales/skills/estimate/SKILL.md)** (`presales`) — Interview-driven, AI-aware project estimation with an interactive what-if page; triggers on asks for an estimate, quote, timeline, or "how long would this take".
-- **[proposal](./plugins/presales/skills/proposal/SKILL.md)** (`presales`) — Pre-sales client proposal rendered as a print-ready page; triggers on asks for a proposal, client pitch, or "something I can send the client".
+- **[estimate](./plugins/presales/skills/estimate/SKILL.md)** (`presales`) — Interview-driven, AI-aware project estimation that prices scope from weighted factor scores, with a score review page opened in Lavish; triggers on asks for an estimate, effort sizing, or a quote. It gives a price, not a timeline.
+- **[proposal](./plugins/presales/skills/proposal/SKILL.md)** (`presales`) — Pre-sales client proposal built as a CES-branded web page with PDF, Word and Excel downloads; triggers on asks for a proposal, client pitch, or "something I can send the client".
 
 ## Repo conventions
 

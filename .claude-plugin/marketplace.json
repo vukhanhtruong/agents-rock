@@ -13,7 +13,7 @@
     {
       "name": "presales",
       "source": "./plugins/presales",
-      "description": "Solution-architecture toolkit: interview-driven architecture documentation with interactive diagrams and provenance-tagged facts, AI-aware project estimation, and client-ready proposals.",
+      "description": "Pre-sales toolkit: interview-driven architecture documentation with interactive diagrams and provenance-tagged facts, AI-aware project estimation with a Lavish score review, and CES-branded client proposals.",
       "version": "3.2.2",
       "author": {
         "name": "Truong Vu",

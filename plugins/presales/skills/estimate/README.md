@@ -79,6 +79,11 @@ and the contingency rate always stay. Set `exposeRatesToClient: true` in
 Node ≥ 20. The scripts are dependency-free — no `npm install` needed to run
 them.
 
+The workflow-based score review opens in Lavish, which `score-review.mjs`
+runs as `npx -y lavish-axi@0.1.97`: that needs Node ≥ 22 and network access
+the first time (npx caches it after). No Lavish skill is needed. Without
+either, the page is served with `serve.mjs` and the feedback is pasted in chat.
+
 The root `package.json`'s `engines: >=18.3` is a different, lower number for a
 different job: it's the floor for the *installer* (`npx agents-rock`), which
 only copies skill files and creates symlinks. This skill's own runtime needs
