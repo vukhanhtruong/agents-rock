@@ -6,8 +6,8 @@ node_modules/
 __pycache__/
 dist/
 build/
-!plugins/solution-architect/skills/new-lead/scripts/test/fixtures/root/acme-crm/dist/
-!plugins/solution-architect/skills/new-lead/scripts/test/fixtures/root/acme-crm/dist/**
+!plugins/presales/skills/new-lead/scripts/test/fixtures/root/acme-crm/dist/
+!plugins/presales/skills/new-lead/scripts/test/fixtures/root/acme-crm/dist/**
 
 openspec/
 

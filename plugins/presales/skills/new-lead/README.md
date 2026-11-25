@@ -1,7 +1,7 @@
 # new-lead
 
 Sets up a pre-sales lead workspace and walks you through the three
-solution-architect skills in order, stopping between each so you see what was
+presales skills in order, stopping between each so you see what was
 produced before the next one starts.
 
 ```

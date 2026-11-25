@@ -50,7 +50,7 @@ the two will fight.
    `### Changed` / `### Fixed`), matching the existing prose style — full
    sentences about what changed for the user, not commit-log dumps. End
    each entry with the plugin and version it ships in, e.g.
-   `` (`solution-architect` 1.1.1) ``. Don't stamp a root version heading;
+   `` (`presales` 1.1.1) ``. Don't stamp a root version heading;
    CI decides that number at publish time.
 
 5. **Test.** `npm test` — the full suite must be green. CI runs the same

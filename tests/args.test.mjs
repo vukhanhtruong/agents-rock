@@ -17,8 +17,8 @@ test('parses long flags, repeatable', () => {
 });
 
 test('parses short aliases', () => {
-  const r = parseCliArgs(['-p', 'solution-architect', '-a', 'claude', '-f']);
-  assert.deepEqual(r.plugins, ['solution-architect']);
+  const r = parseCliArgs(['-p', 'presales', '-a', 'claude', '-f']);
+  assert.deepEqual(r.plugins, ['presales']);
   assert.deepEqual(r.agents, ['claude']);
   assert.equal(r.force, true);
 });

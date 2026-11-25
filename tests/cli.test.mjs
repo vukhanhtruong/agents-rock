@@ -24,9 +24,9 @@ function tmpProject(t) {
   return dir;
 }
 
-test('installs solution-architect for both agents via flags', (t) => {
+test('installs presales for both agents via flags', (t) => {
   const cwd = tmpProject(t);
-  const res = run(['-p', 'solution-architect', '-a', 'claude', '-a', 'codex', '--project'], cwd);
+  const res = run(['-p', 'presales', '-a', 'claude', '-a', 'codex', '--project'], cwd);
   assert.equal(res.status, 0, res.stderr);
   assert.ok(existsSync(path.join(cwd, '.agents/skills', SKILL, 'SKILL.md')));
   assert.ok(lstatSync(path.join(cwd, '.claude/skills', SKILL)).isSymbolicLink());
@@ -92,12 +92,12 @@ test('--global uninstall removes the home install', (t) => {
 
 test('uninstall for one agent keeps canonical, for all removes it', (t) => {
   const cwd = tmpProject(t);
-  run(['-p', 'solution-architect', '-a', 'claude', '-a', 'codex', '--project'], cwd);
-  let res = run(['uninstall', '-p', 'solution-architect', '-a', 'codex', '--project'], cwd);
+  run(['-p', 'presales', '-a', 'claude', '-a', 'codex', '--project'], cwd);
+  let res = run(['uninstall', '-p', 'presales', '-a', 'codex', '--project'], cwd);
   assert.equal(res.status, 0, res.stderr);
   assert.ok(!existsSync(path.join(cwd, '.codex/skills', SKILL)));
   assert.ok(existsSync(path.join(cwd, '.agents/skills', SKILL)));
-  res = run(['uninstall', '-p', 'solution-architect', '--project'], cwd);
+  res = run(['uninstall', '-p', 'presales', '--project'], cwd);
   assert.equal(res.status, 0, res.stderr);
   assert.ok(!existsSync(path.join(cwd, '.claude/skills', SKILL)));
   assert.ok(!existsSync(path.join(cwd, '.agents/skills', SKILL)));
@@ -107,7 +107,7 @@ test('unknown plugin errors with valid names listed', (t) => {
   const cwd = tmpProject(t);
   const res = run(['-p', 'nope', '-a', 'claude', '--project'], cwd);
   assert.equal(res.status, 1);
-  assert.match(res.stderr, /solution-architect/);
+  assert.match(res.stderr, /presales/);
 });
 
 test('missing --plugin in non-TTY errors instead of hanging', (t) => {
@@ -128,10 +128,10 @@ test('missing scope in non-TTY names --global and --project', (t) => {
 
 test('collision without force exits 1 and reports skip', (t) => {
   const cwd = tmpProject(t);
-  run(['-p', 'solution-architect', '-a', 'claude', '--project'], cwd);
+  run(['-p', 'presales', '-a', 'claude', '--project'], cwd);
   rmSync(path.join(cwd, '.claude/skills', SKILL));
   mkdirSync(path.join(cwd, '.claude/skills', SKILL), { recursive: true });
-  const res = run(['-p', 'solution-architect', '-a', 'claude', '--project'], cwd);
+  const res = run(['-p', 'presales', '-a', 'claude', '--project'], cwd);
   assert.equal(res.status, 1);
   assert.match(res.stderr, /force/);
 });
@@ -152,7 +152,7 @@ test('read-only target prints a clean single-line error, no stack trace', (t) =>
   } catch {
     // expected: write blocked, proceed with the read-only assertions
   }
-  const res = run(['-p', 'solution-architect', '-a', 'claude', '--dir', dir], dir, { DEBUG: '' });
+  const res = run(['-p', 'presales', '-a', 'claude', '--dir', dir], dir, { DEBUG: '' });
   assert.equal(res.status, 1);
   assert.equal(res.stderr.trim().split('\n').length, 1);
   assert.doesNotMatch(res.stderr, /\bat /);

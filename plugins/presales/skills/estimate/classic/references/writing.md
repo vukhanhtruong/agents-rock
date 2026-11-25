@@ -260,7 +260,7 @@ Two modes:
 
 ## 5. Command sequence
 
-Run from the classic flow's folder (`plugins/solution-architect/skills/estimate/classic/`).
+Run from the classic flow's folder (`plugins/presales/skills/estimate/classic/`).
 `<dir>` is the placement chosen in §4 — the companion location or
 `docs/estimate/`.
 

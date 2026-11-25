@@ -104,7 +104,7 @@ test('unknown plugin name lists the available plugins', async (t) => {
       args: argsFor({ plugins: ['nope'], agents: ['claude'], scope: 'user' }),
       registry: REGISTRY, prompts: stubPrompts(), ctx,
     }),
-    (err) => err instanceof UsageError && /solution-architect/.test(err.message),
+    (err) => err instanceof UsageError && /presales/.test(err.message),
   );
 });
 

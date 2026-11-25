@@ -7,7 +7,7 @@ test('interactive run asks in order and confirms last', async (t) => {
   const { ctx } = ctxFor(t);
   const deep = subdir(ctx.cwd, 'src');
   const prompts = stubPrompts({
-    plugins: ['lmk', 'solution-architect'],
+    plugins: ['lmk', 'presales'],
     agents: ['claude', 'codex'],
   });
   const plan = await buildPlan({

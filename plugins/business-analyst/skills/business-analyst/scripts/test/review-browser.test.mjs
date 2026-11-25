@@ -4,8 +4,8 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { findChrome } from '../../../../../solution-architect/skills/analyze-requirements/scripts/lib/chrome.mjs';
-import { openPage } from '../../../../../solution-architect/skills/analyze-requirements/scripts/lib/cdp.mjs';
+import { findChrome } from '../../../../../presales/skills/analyze-requirements/scripts/lib/chrome.mjs';
+import { openPage } from '../../../../../presales/skills/analyze-requirements/scripts/lib/cdp.mjs';
 import { pageHtml } from '../lib/review-page.mjs';
 import { DATE, decided } from './review-fixture.mjs';
 

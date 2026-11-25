@@ -5,8 +5,8 @@ import { changedVersions } from '../src/ci/changed-versions.mjs';
 const json = (version) => JSON.stringify({ name: 'x', version, description: 'd' });
 
 test('version bump is reported', () => {
-  const pairs = [{ name: 'solution-architect', before: json('1.0.0'), after: json('1.1.0') }];
-  assert.deepEqual(changedVersions(pairs), ['solution-architect']);
+  const pairs = [{ name: 'presales', before: json('1.0.0'), after: json('1.1.0') }];
+  assert.deepEqual(changedVersions(pairs), ['presales']);
 });
 
 test('non-version edit is ignored', () => {

@@ -36,7 +36,7 @@
     {
       "id": 2,
       "name": "pre-fed-ai-contract-review-package",
-      "prompt": "We're pitching Kestrel Legal LLP for a contract-review assistant and the discovery call is already done — full transcript in kestrel-discovery-call.md, and Rowan answered everything, including the AI questions, so there's nothing left to ask them. Run it DEEP and put the package in leads/kestrel-legal/. The solution-architect chain picks this up on Friday so the ids need to be stable.",
+      "prompt": "We're pitching Kestrel Legal LLP for a contract-review assistant and the discovery call is already done — full transcript in kestrel-discovery-call.md, and Rowan answered everything, including the AI questions, so there's nothing left to ask them. Run it DEEP and put the package in leads/kestrel-legal/. The presales chain picks this up on Friday so the ids need to be stable.",
       "expected_output": "Both artifacts in leads/kestrel-legal/, validator clean, DEEP depth (all five parts plus scenario tables). The ai object is populated from the transcript: recommend-only authority, two human gates, read on iManage plus the SharePoint playbook and write limited to the draft memo, the four failure behaviours, and the 200-contract / 98% recall eval requirement. The partner sign-off guardrail is a business rule referenced from an FR, not prose.",
       "files": [
         "plugins/business-analyst/skills/business-analyst/evals/fixtures/pre-fed-ai-contract-review/kestrel-discovery-call.md"

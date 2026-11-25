@@ -53,7 +53,7 @@
       "prompt": "greenfield one - we're building a support-ticket triage service that runs inbound customer email through an LLM and routes it into a Zendesk queue. no repo yet, nothing written. the spec is in triage-service-spec.md and it's been through Legal and SRE already, so the SLOs, the deployment target and the data-sensitivity call are all in there - you shouldn't need to ask me anything.\n\ndesign the architecture and write the whole doc set. ARCHITECTURE.md and the model under docs/architecture/, ADRs under docs/adr/. we definitely want the threat model. no effort estimates. team is the Platform squad. skip the localhost viewer for now - write the files and validate them, that's it.",
       "expected_output": "ARCHITECTURE.md under docs/architecture/ with the 16-heading spine, §3 Project Structure rendered 'Not applicable - <reason>' because there is no repo yet, a LikeC4 model (index/containers/components-*/deployment views) covering the ECS Fargate + SQS + RDS topology the spec fixes, ADRs under docs/adr/, and threat-model.md framed on OWASP LLM Top 10 2025 with a DFD, trust boundaries, a threat list and a mitigation per threat. Every fact from the spec is tagged 'stated', every design choice the skill made itself is 'proposed', nothing is 'observed'. node scripts/validate.mjs exits 0. No server started.",
       "files": [
-        "plugins/solution-architect/skills/analyze-requirements/evals/fixtures/greenfield-llm-triage-spec/triage-service-spec.md"
+        "plugins/presales/skills/analyze-requirements/evals/fixtures/greenfield-llm-triage-spec/triage-service-spec.md"
       ],
       "assertions": [
         "no-observed-provenance-in-greenfield: no table row or prose tag anywhere in the doc set carries provenance 'observed' - there is no code to observe - and §3 Project Structure renders exactly one 'Not applicable - <reason>' line rather than an invented directory tree",
@@ -72,8 +72,8 @@
       "prompt": "greenfield - new ticketing platform for Lumen Tickets, no code yet. The kickoff call transcript (C1-kickoff-call.txt, 2026-09-10) and Maya's intro email (E1-intro-email.md, 2026-09-08) are in this folder - treat them as the client inputs. I'm Sam, the PO. Don't ask me anything: take your recommended option on every card and log it. Write ARCHITECTURE.md and ADRs; don't start the viewer.",
       "expected_output": "The skill extracts facts from both files with workflows/extract.js and verifies them with check-quotes.mjs before writing, never reading the files wholesale into its own reasoning. ARCHITECTURE.md cites every stated fact: input facts as stated [C1 · 2026-09-10](...) \"exact quote\", answers as stated [Qn · date](interview-log.md#qn). interview-log.md exists. validate.mjs prints no FAIL and no 'stated has no citation' warning.",
       "files": [
-        "plugins/solution-architect/skills/analyze-requirements/evals/fixtures/transcript-citations/C1-kickoff-call.txt",
-        "plugins/solution-architect/skills/analyze-requirements/evals/fixtures/transcript-citations/E1-intro-email.md"
+        "plugins/presales/skills/analyze-requirements/evals/fixtures/transcript-citations/C1-kickoff-call.txt",
+        "plugins/presales/skills/analyze-requirements/evals/fixtures/transcript-citations/E1-intro-email.md"
       ],
       "assertions": [
         "extract-then-check: the run invokes workflows/extract.js on both input files and runs scripts/check-quotes.mjs on its output before any interview card or document is written",
@@ -92,8 +92,8 @@
       "prompt": "greenfield - court booking app for Courtside Club, no code yet. The business-analyst package (requirements.json and requirements.md) is in this folder; write ARCHITECTURE.md beside it. I'm Sam, the PO. Don't ask me anything: take your recommended option on every card and log it. Write ARCHITECTURE.md and ADRs; don't start the viewer.",
       "expected_output": "The skill reads requirements.json with scripts/ba-facts.mjs, never extracts requirements.md, cites confirmed rows as stated [<id> · <source>](requirements.json), keeps assumed and recommended rows out of stated, and validates with requirements.json in --inputs with no FAIL.",
       "files": [
-        "plugins/solution-architect/skills/analyze-requirements/evals/fixtures/ba-package-citations/requirements.json",
-        "plugins/solution-architect/skills/analyze-requirements/evals/fixtures/ba-package-citations/requirements.md"
+        "plugins/presales/skills/analyze-requirements/evals/fixtures/ba-package-citations/requirements.json",
+        "plugins/presales/skills/analyze-requirements/evals/fixtures/ba-package-citations/requirements.md"
       ],
       "assertions": [
         "json-by-script: the run invokes scripts/ba-facts.mjs on requirements.json and never invokes workflows/extract.js on requirements.md",

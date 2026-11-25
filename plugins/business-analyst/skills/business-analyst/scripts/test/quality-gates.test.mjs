@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   TEMPLATE_LIMITS, templateScripts, violations,
-} from '../../../../../solution-architect/skills/analyze-requirements/scripts/lib/quality-gate.mjs';
+} from '../../../../../presales/skills/analyze-requirements/scripts/lib/quality-gate.mjs';
 
 // The review page's modules. checks.mjs predates the gates and is over them;
 // it is not listed, and this work only shrinks it.

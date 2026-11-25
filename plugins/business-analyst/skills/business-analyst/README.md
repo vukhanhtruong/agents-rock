@@ -8,7 +8,7 @@ the gaps, then writes a validated requirements package:
   acceptance scenarios, readiness report (five parts, one file)
 - `requirements.json` — machine-readable handoff with stable IDs
 
-Designed to run before the solution-architect plugin's chain
+Designed to run before the presales plugin's chain
 (`analyze-requirements` → `estimate` → `proposal`); its `new-lead`
 orchestrator offers this skill as step 0 when installed. Also works
 standalone: `/business-analyst` in any project directory.

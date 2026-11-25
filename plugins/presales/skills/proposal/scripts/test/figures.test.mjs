@@ -1,4 +1,4 @@
-// plugins/solution-architect/skills/proposal/scripts/test/figures.test.mjs
+// plugins/presales/skills/proposal/scripts/test/figures.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';

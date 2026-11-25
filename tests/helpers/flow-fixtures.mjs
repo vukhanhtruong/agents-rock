@@ -4,7 +4,7 @@ import path from 'node:path';
 
 export const REGISTRY = [
   { name: 'lmk', description: 'visual explainer', dir: '/pkg/plugins/lmk' },
-  { name: 'solution-architect', description: 'architecture', dir: '/pkg/plugins/sa' },
+  { name: 'presales', description: 'architecture', dir: '/pkg/plugins/sa' },
 ];
 
 export function argsFor(overrides = {}) {
