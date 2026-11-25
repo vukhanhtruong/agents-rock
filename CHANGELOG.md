@@ -4,6 +4,19 @@
 
 ### Added
 
+The workflow-based score review opens in Lavish. Writing the page starts
+`npx -y lavish-axi@0.1.97`, so a note on any card is a question the agent
+answers in place, and the page's Finish button sends the final scores straight
+back. No Lavish skill is needed; without Node 22 or network the page is served
+with `serve.mjs` as before. (`presales` 3.3.0)
+
+Workflow mode can group many small features under a main one, scoring the
+group instead of each feature. (`presales` 3.3.0)
+
+The proposal is built as a CES-branded web page with PDF, Word and Excel
+downloads, standard contents with a one-page table of contents, and
+architecture diagrams drawn in one house style. (`presales` 3.3.0)
+
 The leads dashboard serves documents at the lead root — `requirements.md`,
 `rfp.md`, a client PDF (`.md`, `.txt`, `.csv`, `.json`, `.pdf`; one level deep,
 same traversal and symlink guards) — and evidence nodes on the lineage map now
@@ -61,6 +74,19 @@ grouped under their container, and the arrow keys and Enter pick one without
 reaching for the mouse. (`solution-architect` 3.2.1)
 
 ### Changed
+
+The `solution-architect` plugin is now `presales`; its skills keep their
+names. npx users re-run with `-p presales -f` to replace the old skill
+folders; marketplace users uninstall `solution-architect@agents-rock` and
+install `presales@agents-rock`. (`presales` 3.3.0)
+
+The workflow estimate is one page. Each feature's task table folds open under
+it, components that build no feature sit beside them, and the xlsx download is
+the main button; the separate Component-based page is gone. Scores now cite the
+tasks they rest on. (`presales` 3.3.0)
+
+The old proposal renderer and its DOCX writer are replaced by the new build.
+(`presales` 3.3.0)
 
 Estimates are priced from the feature scores instead of from hours and team
 rates. Each feature's five scores are weighted — risk, uncertainty and
